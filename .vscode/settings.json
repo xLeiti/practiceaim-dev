@@ -1,0 +1,9 @@
+{
+  "files.associations": {
+    "*.css": "panorama-css",
+    "*.cfg": "cs2-cfg",
+  },
+  "files.exclude": {
+    "**/*.js": { "when": "$(basename).ts" },
+  }
+}
