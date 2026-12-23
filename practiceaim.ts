@@ -465,31 +465,23 @@ class LayoutEntity {
         this.sent.set(key, value);
     }
 
-    /** Sets a class for the owner, or takes it off. */
-    private write(entity: HudLayout, panelId: string, cls: string, on: boolean) {
-        if (this.owner === null) entity.SetHasClass(panelId, cls, on);
-        else entity.SetHasClassForPlayer(this.owner, panelId, cls, on);
+    /** Sets a class for one player (null: everybody), or takes it off. */
+    private static write(entity: HudLayout, slot: number | null, panelId: string, cls: string, on: boolean) {
+        if (slot === null) entity.SetHasClass(panelId, cls, on);
+        else entity.SetHasClassForPlayer(slot, panelId, cls, on);
     }
 
     /** Back to what the XML has. */
-    private revert(entity: HudLayout, panelId: string, cls: string) {
-        if (this.owner === null) entity.SetHasClass(panelId, cls);
-        else entity.SetHasClassForPlayer(this.owner, panelId, cls);
+    private static revert(entity: HudLayout, slot: number | null, panelId: string, cls: string) {
+        if (slot === null) entity.SetHasClass(panelId, cls);
+        else entity.SetHasClassForPlayer(slot, panelId, cls);
     }
 
-    /** A class the XML doesn't have there. */
-    setClass(panelId: string, cls: string, on: boolean) {
-        this.send(`${panelId}.${cls}`, on, false, entity => {
-            if (on) this.write(entity, panelId, cls, true);
-            else this.revert(entity, panelId, cls);
-        });
-    }
-
-    /** The same for one player only, on a layout for everybody. */
-    setPlayerClass(slot: number, panelId: string, cls: string, on: boolean) {
+    /** A class the XML doesn't have there. `slot`: the one player who gets it (null: everybody). */
+    setClass(panelId: string, cls: string, on: boolean, slot = this.owner) {
         this.send(`${panelId}.${cls}@${slot}`, on, false, entity => {
-            if (on) entity.SetHasClassForPlayer(slot, panelId, cls, true);
-            else entity.SetHasClassForPlayer(slot, panelId, cls);
+            if (on) LayoutEntity.write(entity, slot, panelId, cls, true);
+            else LayoutEntity.revert(entity, slot, panelId, cls);
         });
     }
 
@@ -506,10 +498,10 @@ class LayoutEntity {
         const key = `${panelId}|${group}`;
         this.send(key, cls, xmlCls, entity => {
             const old = this.sent.get(key) as string | undefined ?? xmlCls;
-            if (old === xmlCls && old) this.write(entity, panelId, old, false);
-            else if (old) this.revert(entity, panelId, old);
-            if (cls === xmlCls && cls) this.revert(entity, panelId, cls);
-            else if (cls) this.write(entity, panelId, cls, true);
+            if (old === xmlCls && old) LayoutEntity.write(entity, this.owner, panelId, old, false);
+            else if (old) LayoutEntity.revert(entity, this.owner, panelId, old);
+            if (cls === xmlCls && cls) LayoutEntity.revert(entity, this.owner, panelId, cls);
+            else if (cls) LayoutEntity.write(entity, this.owner, panelId, cls, true);
         });
     }
 
@@ -520,16 +512,17 @@ class LayoutEntity {
             const old = this.sent.get(key) as number | undefined ?? 0;
             for (let bit = 0, diff = old ^ code; diff; bit++, diff >>= 1) {
                 if (!(diff & 1)) continue;
-                if ((code >> bit) & 1) this.write(entity, panelId, `${prefix}${bit}`, true);
-                else this.revert(entity, panelId, `${prefix}${bit}`);
+                if ((code >> bit) & 1) LayoutEntity.write(entity, this.owner, panelId, `${prefix}${bit}`, true);
+                else LayoutEntity.revert(entity, this.owner, panelId, `${prefix}${bit}`);
             }
         });
     }
 
-    setText(panelId: string, varName: string, text: string) {
-        this.send(`${panelId}:${varName}`, text, "", entity => {
-            if (this.owner === null) entity.SetDialogVariableString(panelId, varName, text);
-            else entity.SetDialogVariableStringForPlayer(this.owner, panelId, varName, text);
+    /** `slot`: as in setClass. */
+    setText(panelId: string, varName: string, text: string, slot = this.owner) {
+        this.send(`${panelId}:${varName}@${slot}`, text, "", entity => {
+            if (slot === null) entity.SetDialogVariableString(panelId, varName, text);
+            else entity.SetDialogVariableStringForPlayer(slot, panelId, varName, text);
         });
     }
 
@@ -558,7 +551,7 @@ class Hud {
         const now = Instance.GetGameTime();
         for (const [slot, time] of Hud.titleTimes) {
             const isOver = now >= time + Hud.TITLE_SECONDS;
-            mainLayout.setPlayerClass(slot, "pa_welcome", "Show", now >= time && !isOver);
+            mainLayout.setClass("pa_welcome", "Show", now >= time && !isOver, slot);
             if (isOver) Hud.titleTimes.delete(slot);
         }
     }
@@ -570,7 +563,7 @@ class Hud {
         mainLayout.setClass(OverlayMover.CATCHER_PANEL, "On", overlayMover.isCarrying);
         const reloadOpens = SETTINGS.reload_open_settings.value && !settings.isOpen && hostPawn?.IsAlive() === true;
         const hint = overlayMover.isPlacing ? Hud.MOVE_HINT : reloadOpens ? Hud.RELOAD_HINT : null;
-        mainLayout.setPlayerClass(HOST_SLOT, "pa_hint", "Visible", hint !== null);
+        mainLayout.setClass("pa_hint", "Visible", hint !== null, HOST_SLOT);
         if (hint !== null) mainLayout.setText("pa_hint", "hint_text", hint);      // else it keeps its text while it fades out
     }
 }
@@ -1316,25 +1309,28 @@ class OverlayMover {
         if (reopenSettings) settings.openMenu();
     }
 
-    /** An overlay's offset as classes: its sign on `root` (NegX / NegY), its bits (X / Y) on the whole-screen panels `${shiftPrefix}<bit>`. */
+    /**
+     * The host's overlay's offset as classes: its sign on `root` (NegX / NegY), its bits (X / Y) on the whole-screen panels
+     * `${shiftPrefix}<bit>`.
+     */
     drawOffset(layout: LayoutEntity, root: string, shiftPrefix: string, overlay: OffsetKeys) {
         const { x, y } = this.offsetOf(overlay);
-        layout.setClass(root, "NegX", x < 0);
-        layout.setClass(root, "NegY", y < 0);
+        layout.setClass(root, "NegX", x < 0, HOST_SLOT);
+        layout.setClass(root, "NegY", y < 0, HOST_SLOT);
         for (let bit = 0; bit < OverlayMover.SHIFT_BITS; bit++) {
-            layout.setClass(`${shiftPrefix}${bit}`, "X", ((Math.abs(x) >> bit) & 1) === 1);
-            layout.setClass(`${shiftPrefix}${bit}`, "Y", ((Math.abs(y) >> bit) & 1) === 1);
+            layout.setClass(`${shiftPrefix}${bit}`, "X", ((Math.abs(x) >> bit) & 1) === 1, HOST_SLOT);
+            layout.setClass(`${shiftPrefix}${bit}`, "Y", ((Math.abs(y) >> bit) & 1) === 1, HOST_SLOT);
         }
     }
 
-    /** An overlay's box while it is placed. */
+    /** The host's overlay's box while it is placed. */
     drawBox(layout: LayoutEntity, boxPanel: string, overlay: OffsetKeys) {
         const isMoving = this.isMoving(overlay);
-        layout.setClass(boxPanel, "On", isMoving);
-        layout.setClass(boxPanel, "Selected", isMoving && this.isCarrying);
+        layout.setClass(boxPanel, "On", isMoving, HOST_SLOT);
+        layout.setClass(boxPanel, "Selected", isMoving && this.isCarrying, HOST_SLOT);
         if (!isMoving) return;
         const { x, y } = this.offsetOf(overlay);
-        layout.setText(boxPanel, "move_pos", `X ${x}   Y ${y}`);
+        layout.setText(boxPanel, "move_pos", `X ${x}   Y ${y}`, HOST_SLOT);
     }
 }
 
@@ -1410,7 +1406,7 @@ class SpreadCircle {
 // ============================================================================
 // KEYPRESS OVERLAY
 // ============================================================================
-/** keypresses: the host's held keys, speed and position (dead or spectating: the watched player's), for the host. */
+/** keypresses: the host's held keys, speed and position (dead or spectating: the watched player's), sent to the host only. */
 class KeypressOverlay {
     static readonly BOX_PANEL = "pa_keys_box";
     private static readonly OFFSET: OffsetKeys = ["keypresses_x", "keypresses_y"];
@@ -1446,12 +1442,12 @@ class KeypressOverlay {
             const down = subject.IsInputPressed(input) || subject.WasInputJustPressed(input);
             const left = this.holdLeft.get(panelId) ?? 0;
             this.holdLeft.set(panelId, down ? K.RELEASE_HOLD_TICKS : Math.max(0, left - 1));
-            mainLayout.setClass(panelId, "Pressed", down || left > 0);
+            mainLayout.setClass(panelId, "Pressed", down || left > 0, HOST_SLOT);
         }
         const v = subject.GetAbsVelocity();
-        mainLayout.setText(K.ROOT_PANEL, "keys_speed", String(Math.round(Math.hypot(v.x, v.y))));
+        mainLayout.setText(K.ROOT_PANEL, "keys_speed", String(Math.round(Math.hypot(v.x, v.y))), HOST_SLOT);
         const pos = subject.GetAbsOrigin();
-        for (const axis of ["x", "y", "z"] as const) mainLayout.setText(K.ROOT_PANEL, `keys_${axis}`, K.formatCoord(pos[axis]));
+        for (const axis of ["x", "y", "z"] as const) mainLayout.setText(K.ROOT_PANEL, `keys_${axis}`, K.formatCoord(pos[axis]), HOST_SLOT);
     }
 
     /** Two decimals, no "-0.00". */
@@ -2001,7 +1997,7 @@ class StrafeGraph {
     /** MOVE's click target at the graph's place, on the main layout. */
     private drawMover(moving: boolean) {
         mainLayout.showForPlayer(HOST_SLOT, StrafeGraph.MOVER_PANEL, moving);
-        mainLayout.setClass(StrafeGraph.HIT_PANEL, "On", moving);
+        mainLayout.setClass(StrafeGraph.HIT_PANEL, "On", moving, HOST_SLOT);
         if (moving) overlayMover.drawOffset(mainLayout, StrafeGraph.MOVER_PANEL, "pa_sg_mover_shift_", StrafeGraph.OFFSET);
     }
 }
