@@ -10116,3 +10116,867 @@
 }
 .PaMouseButton__Main { font-size: 26px; font-weight: bold; color: pa-white; }
 .PaMouseButton__Sub { margin-top: -2px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: pa-white-92; }
+
+
+/* ==========================================================================
+   8. CROSSHAIR COPY (setting show_spread)
+   ========================================================================== */
+/* A cross in the middle of the screen, twice: its outline (line) under the cross itself (fill), each white in a layer of its own (made
+   by the all but opaque brush) that three tints multiply into its color. An arm's flow holds a gap and a bar, from the middle outwards.
+   The game rounds every size to pixels of the screen: a whole one to the nearest, a fraction up. So no size here is a sum: each number
+   has its own panel or margin, and so has a pixel of the screen. */
+.PaCrosshair { horizontal-align: center; vertical-align: center; width: 594px; height: 594px; }
+.PaCrosshair.Hidden { visibility: collapse; }
+.PaCrosshair__Layer
+{
+    margin-left: 27px;
+    margin-top: 27px;
+    width: 540px;
+    height: 540px;
+    opacity-brush: gradient( linear, 0% 0%, 0% 100%, from( #fffffffe ), to( #fffffffe ) );
+}
+.PaCrosshair__Tint { horizontal-align: center; vertical-align: center; width: 270px; height: 270px; -s2-mix-blend-mode: multiply; }
+.PaCrosshair__Edge { background-color: pa-white; }
+.PaCrosshair__Gap,
+.PaCrosshair__Bar--flat,
+.PaCrosshair__Bar--upright,
+.PaCrosshair__Dot { width: 0px; height: 0px; }
+.PaCrosshair__Flow--left { width: 270px; flow-children: left; }
+.PaCrosshair__Flow--right { margin-left: 270px; flow-children: right; }
+.PaCrosshair__Flow--top { height: 270px; flow-children: up; }
+.PaCrosshair__Flow--bottom { margin-top: 270px; flow-children: down; }
+.PaCrosshair.NoBars .PaCrosshair__Arm,
+.PaCrosshair.NoTop .PaCrosshair__Arm--top,
+.PaCrosshair.NoDot .PaCrosshair__DotBox,
+.PaCrosshair.NoLine .PaCrosshair__Layer--line { visibility: collapse; }
+
+/* A pixel of the screen (Fine: over 1600 lines). The outline's layer lies one further left and up, its boxes are one larger on every
+   side (HalfLine: left and top only): its left and upper arms end two later. Odd: the middle of the cross is the pixel left of and over
+   the middle of the screen, so the right and lower arms start one earlier. */
+.PaCrosshair .PaCrosshair__Layer--line { margin-left: 26px; margin-top: 26px; }
+.PaCrosshair .PaCrosshair__Layer--line .PaCrosshair__Edge { padding: 1px; }
+.PaCrosshair .PaCrosshair__Layer--line .PaCrosshair__Arm--left,
+.PaCrosshair .PaCrosshair__Layer--line .PaCrosshair__Flow--left { margin-left: 1px; }
+.PaCrosshair .PaCrosshair__Layer--line .PaCrosshair__Arm--top,
+.PaCrosshair .PaCrosshair__Layer--line .PaCrosshair__Flow--top { margin-top: 1px; }
+.PaCrosshair.HalfLine .PaCrosshair__Layer--line .PaCrosshair__Edge { padding: 1px 0px 0px 1px; }
+.PaCrosshair.Odd .PaCrosshair__Flow--right { margin-left: 269px; }
+.PaCrosshair.Odd .PaCrosshair__Flow--bottom { margin-top: 269px; }
+.PaCrosshair.Fine .PaCrosshair__Layer--line { margin-left: 26.67px; margin-top: 26.67px; }
+.PaCrosshair.Fine .PaCrosshair__Layer--line .PaCrosshair__Edge { padding: 0.33px; }
+.PaCrosshair.Fine .PaCrosshair__Layer--line .PaCrosshair__Arm--left,
+.PaCrosshair.Fine .PaCrosshair__Layer--line .PaCrosshair__Flow--left { margin-left: 0.65px; }
+.PaCrosshair.Fine .PaCrosshair__Layer--line .PaCrosshair__Arm--top,
+.PaCrosshair.Fine .PaCrosshair__Layer--line .PaCrosshair__Flow--top { margin-top: 0.65px; }
+.PaCrosshair.Fine.HalfLine .PaCrosshair__Layer--line .PaCrosshair__Edge { padding: 0.33px 0px 0px 0.33px; }
+.PaCrosshair.Fine.Odd .PaCrosshair__Flow--right { margin-left: 269.67px; }
+.PaCrosshair.Fine.Odd .PaCrosshair__Flow--bottom { margin-top: 269.67px; }
+.PaCrosshair.HalfLine .PaCrosshair__Layer--line .PaCrosshair__Flow--left { margin-left: 0px; }
+.PaCrosshair.HalfLine .PaCrosshair__Layer--line .PaCrosshair__Flow--top { margin-top: 0px; }
+
+/* Generated: the gap and the bars' length, their thickness, its part left of and over the middle; a layer's opacity, colors. */
+.PaCrosshairGap--b0 .PaCrosshair__Gap { width: 0.33px; height: 0.33px; }
+.PaCrosshairLength--b0 .PaCrosshair__Bar--flat { width: 0.33px; }
+.PaCrosshairLength--b0 .PaCrosshair__Bar--upright { height: 0.33px; }
+.PaCrosshairGap--b1 .PaCrosshair__Gap { width: 1px; height: 1px; }
+.PaCrosshairLength--b1 .PaCrosshair__Bar--flat { width: 1px; }
+.PaCrosshairLength--b1 .PaCrosshair__Bar--upright { height: 1px; }
+.PaCrosshairGap--b2 .PaCrosshair__Gap { width: 2px; height: 2px; }
+.PaCrosshairLength--b2 .PaCrosshair__Bar--flat { width: 2px; }
+.PaCrosshairLength--b2 .PaCrosshair__Bar--upright { height: 2px; }
+.PaCrosshairGap--b3 .PaCrosshair__Gap { width: 4px; height: 4px; }
+.PaCrosshairLength--b3 .PaCrosshair__Bar--flat { width: 4px; }
+.PaCrosshairLength--b3 .PaCrosshair__Bar--upright { height: 4px; }
+.PaCrosshairGap--b4 .PaCrosshair__Gap { width: 8px; height: 8px; }
+.PaCrosshairLength--b4 .PaCrosshair__Bar--flat { width: 8px; }
+.PaCrosshairLength--b4 .PaCrosshair__Bar--upright { height: 8px; }
+.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 16px; height: 16px; }
+.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 16px; }
+.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 16px; }
+.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 32px; height: 32px; }
+.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 32px; }
+.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 32px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1 .PaCrosshair__Gap { width: 1.33px; height: 1.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1 .PaCrosshair__Bar--flat { width: 1.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1 .PaCrosshair__Bar--upright { height: 1.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b2 .PaCrosshair__Gap { width: 2.33px; height: 2.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2 .PaCrosshair__Bar--flat { width: 2.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2 .PaCrosshair__Bar--upright { height: 2.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b2 .PaCrosshair__Gap { width: 3px; height: 3px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2 .PaCrosshair__Bar--flat { width: 3px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2 .PaCrosshair__Bar--upright { height: 3px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b3 .PaCrosshair__Gap { width: 4.33px; height: 4.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b3 .PaCrosshair__Bar--flat { width: 4.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b3 .PaCrosshair__Bar--upright { height: 4.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b3 .PaCrosshair__Gap { width: 5px; height: 5px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b3 .PaCrosshair__Bar--flat { width: 5px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b3 .PaCrosshair__Bar--upright { height: 5px; }
+.PaCrosshairGap--b2.PaCrosshairGap--b3 .PaCrosshair__Gap { width: 6px; height: 6px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b3 .PaCrosshair__Bar--flat { width: 6px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b3 .PaCrosshair__Bar--upright { height: 6px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b4 .PaCrosshair__Gap { width: 8.33px; height: 8.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b4 .PaCrosshair__Bar--flat { width: 8.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b4 .PaCrosshair__Bar--upright { height: 8.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b4 .PaCrosshair__Gap { width: 9px; height: 9px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b4 .PaCrosshair__Bar--flat { width: 9px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b4 .PaCrosshair__Bar--upright { height: 9px; }
+.PaCrosshairGap--b2.PaCrosshairGap--b4 .PaCrosshair__Gap { width: 10px; height: 10px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b4 .PaCrosshair__Bar--flat { width: 10px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b4 .PaCrosshair__Bar--upright { height: 10px; }
+.PaCrosshairGap--b3.PaCrosshairGap--b4 .PaCrosshair__Gap { width: 12px; height: 12px; }
+.PaCrosshairLength--b3.PaCrosshairLength--b4 .PaCrosshair__Bar--flat { width: 12px; }
+.PaCrosshairLength--b3.PaCrosshairLength--b4 .PaCrosshair__Bar--upright { height: 12px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 16.33px; height: 16.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 16.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 16.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 17px; height: 17px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 17px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 17px; }
+.PaCrosshairGap--b2.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 18px; height: 18px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 18px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 18px; }
+.PaCrosshairGap--b3.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 20px; height: 20px; }
+.PaCrosshairLength--b3.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 20px; }
+.PaCrosshairLength--b3.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 20px; }
+.PaCrosshairGap--b4.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 24px; height: 24px; }
+.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 24px; }
+.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 24px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 32.33px; height: 32.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 32.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 32.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 33px; height: 33px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 33px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 33px; }
+.PaCrosshairGap--b2.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 34px; height: 34px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 34px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 34px; }
+.PaCrosshairGap--b3.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 36px; height: 36px; }
+.PaCrosshairLength--b3.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 36px; }
+.PaCrosshairLength--b3.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 36px; }
+.PaCrosshairGap--b4.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 40px; height: 40px; }
+.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 40px; }
+.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 40px; }
+.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 48px; height: 48px; }
+.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 48px; }
+.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 48px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b2 .PaCrosshair__Gap { width: 3.33px; height: 3.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2 .PaCrosshair__Bar--flat { width: 3.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2 .PaCrosshair__Bar--upright { height: 3.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b3 .PaCrosshair__Gap { width: 5.33px; height: 5.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b3 .PaCrosshair__Bar--flat { width: 5.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b3 .PaCrosshair__Bar--upright { height: 5.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b2.PaCrosshairGap--b3 .PaCrosshair__Gap { width: 6.33px; height: 6.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b3 .PaCrosshair__Bar--flat { width: 6.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b3 .PaCrosshair__Bar--upright { height: 6.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b3 .PaCrosshair__Gap { width: 7px; height: 7px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3 .PaCrosshair__Bar--flat { width: 7px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3 .PaCrosshair__Bar--upright { height: 7px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b4 .PaCrosshair__Gap { width: 9.33px; height: 9.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b4 .PaCrosshair__Bar--flat { width: 9.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b4 .PaCrosshair__Bar--upright { height: 9.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b2.PaCrosshairGap--b4 .PaCrosshair__Gap { width: 10.33px; height: 10.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b4 .PaCrosshair__Bar--flat { width: 10.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b4 .PaCrosshair__Bar--upright { height: 10.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b4 .PaCrosshair__Gap { width: 11px; height: 11px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b4 .PaCrosshair__Bar--flat { width: 11px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b4 .PaCrosshair__Bar--upright { height: 11px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b3.PaCrosshairGap--b4 .PaCrosshair__Gap { width: 12.33px; height: 12.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b3.PaCrosshairLength--b4 .PaCrosshair__Bar--flat { width: 12.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b3.PaCrosshairLength--b4 .PaCrosshair__Bar--upright { height: 12.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b3.PaCrosshairGap--b4 .PaCrosshair__Gap { width: 13px; height: 13px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b4 .PaCrosshair__Bar--flat { width: 13px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b4 .PaCrosshair__Bar--upright { height: 13px; }
+.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b4 .PaCrosshair__Gap { width: 14px; height: 14px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4 .PaCrosshair__Bar--flat { width: 14px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4 .PaCrosshair__Bar--upright { height: 14px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 17.33px; height: 17.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 17.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 17.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b2.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 18.33px; height: 18.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 18.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 18.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 19px; height: 19px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 19px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 19px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b3.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 20.33px; height: 20.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b3.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 20.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b3.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 20.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b3.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 21px; height: 21px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 21px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 21px; }
+.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 22px; height: 22px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 22px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 22px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b4.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 24.33px; height: 24.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 24.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 24.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b4.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 25px; height: 25px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 25px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 25px; }
+.PaCrosshairGap--b2.PaCrosshairGap--b4.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 26px; height: 26px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 26px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 26px; }
+.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 28px; height: 28px; }
+.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 28px; }
+.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 28px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 33.33px; height: 33.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 33.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 33.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b2.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 34.33px; height: 34.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 34.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 34.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 35px; height: 35px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 35px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 35px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b3.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 36.33px; height: 36.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b3.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 36.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b3.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 36.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b3.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 37px; height: 37px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 37px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 37px; }
+.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 38px; height: 38px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 38px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 38px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b4.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 40.33px; height: 40.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 40.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 40.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b4.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 41px; height: 41px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 41px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 41px; }
+.PaCrosshairGap--b2.PaCrosshairGap--b4.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 42px; height: 42px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 42px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 42px; }
+.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 44px; height: 44px; }
+.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 44px; }
+.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 44px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 48.33px; height: 48.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 48.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 48.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 49px; height: 49px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 49px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 49px; }
+.PaCrosshairGap--b2.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 50px; height: 50px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 50px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 50px; }
+.PaCrosshairGap--b3.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 52px; height: 52px; }
+.PaCrosshairLength--b3.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 52px; }
+.PaCrosshairLength--b3.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 52px; }
+.PaCrosshairGap--b4.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 56px; height: 56px; }
+.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 56px; }
+.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 56px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b3 .PaCrosshair__Gap { width: 7.33px; height: 7.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3 .PaCrosshair__Bar--flat { width: 7.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3 .PaCrosshair__Bar--upright { height: 7.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b4 .PaCrosshair__Gap { width: 11.33px; height: 11.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b4 .PaCrosshair__Bar--flat { width: 11.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b4 .PaCrosshair__Bar--upright { height: 11.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b3.PaCrosshairGap--b4 .PaCrosshair__Gap { width: 13.33px; height: 13.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b4 .PaCrosshair__Bar--flat { width: 13.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b4 .PaCrosshair__Bar--upright { height: 13.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b4 .PaCrosshair__Gap { width: 14.33px; height: 14.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4 .PaCrosshair__Bar--flat { width: 14.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4 .PaCrosshair__Bar--upright { height: 14.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b4 .PaCrosshair__Gap { width: 15px; height: 15px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4 .PaCrosshair__Bar--flat { width: 15px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4 .PaCrosshair__Bar--upright { height: 15px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 19.33px; height: 19.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 19.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 19.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b3.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 21.33px; height: 21.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 21.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 21.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 22.33px; height: 22.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 22.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 22.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 23px; height: 23px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 23px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 23px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b4.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 25.33px; height: 25.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 25.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 25.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b2.PaCrosshairGap--b4.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 26.33px; height: 26.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 26.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 26.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b4.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 27px; height: 27px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 27px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 27px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 28.33px; height: 28.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 28.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 28.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 29px; height: 29px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 29px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 29px; }
+.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 30px; height: 30px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 30px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 30px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 35.33px; height: 35.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 35.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 35.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b3.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 37.33px; height: 37.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 37.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 37.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 38.33px; height: 38.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 38.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 38.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 39px; height: 39px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 39px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 39px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b4.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 41.33px; height: 41.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 41.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 41.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b2.PaCrosshairGap--b4.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 42.33px; height: 42.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 42.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 42.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b4.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 43px; height: 43px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 43px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 43px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 44.33px; height: 44.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 44.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 44.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 45px; height: 45px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 45px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 45px; }
+.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 46px; height: 46px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 46px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 46px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 49.33px; height: 49.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 49.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 49.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b2.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 50.33px; height: 50.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 50.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 50.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 51px; height: 51px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 51px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 51px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b3.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 52.33px; height: 52.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b3.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 52.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b3.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 52.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b3.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 53px; height: 53px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 53px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 53px; }
+.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 54px; height: 54px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 54px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 54px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b4.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 56.33px; height: 56.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 56.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 56.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b4.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 57px; height: 57px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 57px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 57px; }
+.PaCrosshairGap--b2.PaCrosshairGap--b4.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 58px; height: 58px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 58px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 58px; }
+.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 60px; height: 60px; }
+.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 60px; }
+.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 60px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b4 .PaCrosshair__Gap { width: 15.33px; height: 15.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4 .PaCrosshair__Bar--flat { width: 15.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4 .PaCrosshair__Bar--upright { height: 15.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 23.33px; height: 23.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 23.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 23.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b4.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 27.33px; height: 27.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 27.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 27.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 29.33px; height: 29.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 29.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 29.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 30.33px; height: 30.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 30.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 30.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 31px; height: 31px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 31px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 31px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 39.33px; height: 39.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 39.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 39.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b4.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 43.33px; height: 43.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 43.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 43.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 45.33px; height: 45.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 45.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 45.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 46.33px; height: 46.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 46.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 46.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 47px; height: 47px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 47px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 47px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 51.33px; height: 51.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 51.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 51.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b3.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 53.33px; height: 53.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 53.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 53.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 54.33px; height: 54.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 54.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 54.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 55px; height: 55px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 55px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 55px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b4.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 57.33px; height: 57.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 57.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 57.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b2.PaCrosshairGap--b4.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 58.33px; height: 58.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 58.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 58.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b4.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 59px; height: 59px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 59px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 59px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 60.33px; height: 60.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 60.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 60.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 61px; height: 61px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 61px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 61px; }
+.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 62px; height: 62px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 62px; }
+.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 62px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b5 .PaCrosshair__Gap { width: 31.33px; height: 31.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--flat { width: 31.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5 .PaCrosshair__Bar--upright { height: 31.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 47.33px; height: 47.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 47.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 47.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 55.33px; height: 55.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 55.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 55.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b4.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 59.33px; height: 59.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 59.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 59.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 61.33px; height: 61.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 61.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 61.33px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 62.33px; height: 62.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 62.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 62.33px; }
+.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 63px; height: 63px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 63px; }
+.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 63px; }
+.PaCrosshairGap--b0.PaCrosshairGap--b1.PaCrosshairGap--b2.PaCrosshairGap--b3.PaCrosshairGap--b4.PaCrosshairGap--b5.PaCrosshairGap--b6 .PaCrosshair__Gap { width: 63.33px; height: 63.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--flat { width: 63.33px; }
+.PaCrosshairLength--b0.PaCrosshairLength--b1.PaCrosshairLength--b2.PaCrosshairLength--b3.PaCrosshairLength--b4.PaCrosshairLength--b5.PaCrosshairLength--b6 .PaCrosshair__Bar--upright { height: 63.33px; }
+.PaCrosshairThickness--b0 .PaCrosshair__Bar--flat { height: 0.33px; }
+.PaCrosshairThickness--b0 .PaCrosshair__Bar--upright { width: 0.33px; }
+.PaCrosshairThickness--b0 .PaCrosshair__Dot { width: 0.33px; height: 0.33px; }
+.PaCrosshairThickness--b1 .PaCrosshair__Bar--flat { height: 1px; }
+.PaCrosshairThickness--b1 .PaCrosshair__Bar--upright { width: 1px; }
+.PaCrosshairThickness--b1 .PaCrosshair__Dot { width: 1px; height: 1px; }
+.PaCrosshairThickness--b2 .PaCrosshair__Bar--flat { height: 2px; }
+.PaCrosshairThickness--b2 .PaCrosshair__Bar--upright { width: 2px; }
+.PaCrosshairThickness--b2 .PaCrosshair__Dot { width: 2px; height: 2px; }
+.PaCrosshairThickness--b3 .PaCrosshair__Bar--flat { height: 4px; }
+.PaCrosshairThickness--b3 .PaCrosshair__Bar--upright { width: 4px; }
+.PaCrosshairThickness--b3 .PaCrosshair__Dot { width: 4px; height: 4px; }
+.PaCrosshairThickness--b4 .PaCrosshair__Bar--flat { height: 8px; }
+.PaCrosshairThickness--b4 .PaCrosshair__Bar--upright { width: 8px; }
+.PaCrosshairThickness--b4 .PaCrosshair__Dot { width: 8px; height: 8px; }
+.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 16px; }
+.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 16px; }
+.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 16px; height: 16px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1 .PaCrosshair__Bar--flat { height: 1.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1 .PaCrosshair__Bar--upright { width: 1.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1 .PaCrosshair__Dot { width: 1.33px; height: 1.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2 .PaCrosshair__Bar--flat { height: 2.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2 .PaCrosshair__Bar--upright { width: 2.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2 .PaCrosshair__Dot { width: 2.33px; height: 2.33px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2 .PaCrosshair__Bar--flat { height: 3px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2 .PaCrosshair__Bar--upright { width: 3px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2 .PaCrosshair__Dot { width: 3px; height: 3px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b3 .PaCrosshair__Bar--flat { height: 4.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b3 .PaCrosshair__Bar--upright { width: 4.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b3 .PaCrosshair__Dot { width: 4.33px; height: 4.33px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b3 .PaCrosshair__Bar--flat { height: 5px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b3 .PaCrosshair__Bar--upright { width: 5px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b3 .PaCrosshair__Dot { width: 5px; height: 5px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b3 .PaCrosshair__Bar--flat { height: 6px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b3 .PaCrosshair__Bar--upright { width: 6px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b3 .PaCrosshair__Dot { width: 6px; height: 6px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b4 .PaCrosshair__Bar--flat { height: 8.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b4 .PaCrosshair__Bar--upright { width: 8.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b4 .PaCrosshair__Dot { width: 8.33px; height: 8.33px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b4 .PaCrosshair__Bar--flat { height: 9px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b4 .PaCrosshair__Bar--upright { width: 9px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b4 .PaCrosshair__Dot { width: 9px; height: 9px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b4 .PaCrosshair__Bar--flat { height: 10px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b4 .PaCrosshair__Bar--upright { width: 10px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b4 .PaCrosshair__Dot { width: 10px; height: 10px; }
+.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Bar--flat { height: 12px; }
+.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Bar--upright { width: 12px; }
+.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Dot { width: 12px; height: 12px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 16.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 16.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 16.33px; height: 16.33px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 17px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 17px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 17px; height: 17px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 18px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 18px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 18px; height: 18px; }
+.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 20px; }
+.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 20px; }
+.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 20px; height: 20px; }
+.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 24px; }
+.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 24px; }
+.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 24px; height: 24px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2 .PaCrosshair__Bar--flat { height: 3.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2 .PaCrosshair__Bar--upright { width: 3.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2 .PaCrosshair__Dot { width: 3.33px; height: 3.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b3 .PaCrosshair__Bar--flat { height: 5.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b3 .PaCrosshair__Bar--upright { width: 5.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b3 .PaCrosshair__Dot { width: 5.33px; height: 5.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b3 .PaCrosshair__Bar--flat { height: 6.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b3 .PaCrosshair__Bar--upright { width: 6.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b3 .PaCrosshair__Dot { width: 6.33px; height: 6.33px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3 .PaCrosshair__Bar--flat { height: 7px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3 .PaCrosshair__Bar--upright { width: 7px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3 .PaCrosshair__Dot { width: 7px; height: 7px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b4 .PaCrosshair__Bar--flat { height: 9.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b4 .PaCrosshair__Bar--upright { width: 9.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b4 .PaCrosshair__Dot { width: 9.33px; height: 9.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b4 .PaCrosshair__Bar--flat { height: 10.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b4 .PaCrosshair__Bar--upright { width: 10.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b4 .PaCrosshair__Dot { width: 10.33px; height: 10.33px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b4 .PaCrosshair__Bar--flat { height: 11px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b4 .PaCrosshair__Bar--upright { width: 11px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b4 .PaCrosshair__Dot { width: 11px; height: 11px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Bar--flat { height: 12.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Bar--upright { width: 12.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Dot { width: 12.33px; height: 12.33px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Bar--flat { height: 13px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Bar--upright { width: 13px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Dot { width: 13px; height: 13px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Bar--flat { height: 14px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Bar--upright { width: 14px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Dot { width: 14px; height: 14px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 17.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 17.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 17.33px; height: 17.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 18.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 18.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 18.33px; height: 18.33px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 19px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 19px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 19px; height: 19px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 20.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 20.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 20.33px; height: 20.33px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 21px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 21px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 21px; height: 21px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 22px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 22px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 22px; height: 22px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 24.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 24.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 24.33px; height: 24.33px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 25px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 25px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 25px; height: 25px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 26px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 26px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 26px; height: 26px; }
+.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 28px; }
+.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 28px; }
+.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 28px; height: 28px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3 .PaCrosshair__Bar--flat { height: 7.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3 .PaCrosshair__Bar--upright { width: 7.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3 .PaCrosshair__Dot { width: 7.33px; height: 7.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b4 .PaCrosshair__Bar--flat { height: 11.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b4 .PaCrosshair__Bar--upright { width: 11.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b4 .PaCrosshair__Dot { width: 11.33px; height: 11.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Bar--flat { height: 13.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Bar--upright { width: 13.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Dot { width: 13.33px; height: 13.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Bar--flat { height: 14.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Bar--upright { width: 14.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Dot { width: 14.33px; height: 14.33px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Bar--flat { height: 15px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Bar--upright { width: 15px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Dot { width: 15px; height: 15px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 19.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 19.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 19.33px; height: 19.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 21.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 21.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 21.33px; height: 21.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 22.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 22.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 22.33px; height: 22.33px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 23px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 23px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 23px; height: 23px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 25.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 25.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 25.33px; height: 25.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 26.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 26.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 26.33px; height: 26.33px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 27px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 27px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 27px; height: 27px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 28.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 28.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 28.33px; height: 28.33px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 29px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 29px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 29px; height: 29px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 30px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 30px; }
+.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 30px; height: 30px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Bar--flat { height: 15.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Bar--upright { width: 15.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4 .PaCrosshair__Dot { width: 15.33px; height: 15.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 23.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 23.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 23.33px; height: 23.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 27.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 27.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 27.33px; height: 27.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 29.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 29.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 29.33px; height: 29.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 30.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 30.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 30.33px; height: 30.33px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 31px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 31px; }
+.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 31px; height: 31px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--flat { height: 31.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Bar--upright { width: 31.33px; }
+.PaCrosshairThickness--b0.PaCrosshairThickness--b1.PaCrosshairThickness--b2.PaCrosshairThickness--b3.PaCrosshairThickness--b4.PaCrosshairThickness--b5 .PaCrosshair__Dot { width: 31.33px; height: 31.33px; }
+.PaCrosshairBefore--b0 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b0 .PaCrosshair__DotBox { margin-top: 269.67px; }
+.PaCrosshairBefore--b0 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b0 .PaCrosshair__DotBox { margin-left: 269.67px; }
+.PaCrosshairBefore--b1 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b1 .PaCrosshair__DotBox { margin-top: 269px; }
+.PaCrosshairBefore--b1 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b1 .PaCrosshair__DotBox { margin-left: 269px; }
+.PaCrosshairBefore--b2 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b2 .PaCrosshair__DotBox { margin-top: 268px; }
+.PaCrosshairBefore--b2 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b2 .PaCrosshair__DotBox { margin-left: 268px; }
+.PaCrosshairBefore--b3 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b3 .PaCrosshair__DotBox { margin-top: 266px; }
+.PaCrosshairBefore--b3 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b3 .PaCrosshair__DotBox { margin-left: 266px; }
+.PaCrosshairBefore--b4 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-top: 262px; }
+.PaCrosshairBefore--b4 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-left: 262px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1 .PaCrosshair__DotBox { margin-top: 268.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1 .PaCrosshair__DotBox { margin-left: 268.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b2 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b2 .PaCrosshair__DotBox { margin-top: 267.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b2 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b2 .PaCrosshair__DotBox { margin-left: 267.67px; }
+.PaCrosshairBefore--b1.PaCrosshairBefore--b2 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b1.PaCrosshairBefore--b2 .PaCrosshair__DotBox { margin-top: 267px; }
+.PaCrosshairBefore--b1.PaCrosshairBefore--b2 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b1.PaCrosshairBefore--b2 .PaCrosshair__DotBox { margin-left: 267px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b3 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b3 .PaCrosshair__DotBox { margin-top: 265.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b3 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b3 .PaCrosshair__DotBox { margin-left: 265.67px; }
+.PaCrosshairBefore--b1.PaCrosshairBefore--b3 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b1.PaCrosshairBefore--b3 .PaCrosshair__DotBox { margin-top: 265px; }
+.PaCrosshairBefore--b1.PaCrosshairBefore--b3 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b1.PaCrosshairBefore--b3 .PaCrosshair__DotBox { margin-left: 265px; }
+.PaCrosshairBefore--b2.PaCrosshairBefore--b3 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b2.PaCrosshairBefore--b3 .PaCrosshair__DotBox { margin-top: 264px; }
+.PaCrosshairBefore--b2.PaCrosshairBefore--b3 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b2.PaCrosshairBefore--b3 .PaCrosshair__DotBox { margin-left: 264px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b4 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-top: 261.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b4 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-left: 261.67px; }
+.PaCrosshairBefore--b1.PaCrosshairBefore--b4 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b1.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-top: 261px; }
+.PaCrosshairBefore--b1.PaCrosshairBefore--b4 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b1.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-left: 261px; }
+.PaCrosshairBefore--b2.PaCrosshairBefore--b4 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b2.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-top: 260px; }
+.PaCrosshairBefore--b2.PaCrosshairBefore--b4 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b2.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-left: 260px; }
+.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-top: 258px; }
+.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-left: 258px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b2 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b2 .PaCrosshair__DotBox { margin-top: 266.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b2 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b2 .PaCrosshair__DotBox { margin-left: 266.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b3 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b3 .PaCrosshair__DotBox { margin-top: 264.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b3 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b3 .PaCrosshair__DotBox { margin-left: 264.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b2.PaCrosshairBefore--b3 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b2.PaCrosshairBefore--b3 .PaCrosshair__DotBox { margin-top: 263.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b2.PaCrosshairBefore--b3 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b2.PaCrosshairBefore--b3 .PaCrosshair__DotBox { margin-left: 263.67px; }
+.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b3 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b3 .PaCrosshair__DotBox { margin-top: 263px; }
+.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b3 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b3 .PaCrosshair__DotBox { margin-left: 263px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b4 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-top: 260.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b4 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-left: 260.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b2.PaCrosshairBefore--b4 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b2.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-top: 259.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b2.PaCrosshairBefore--b4 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b2.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-left: 259.67px; }
+.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b4 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-top: 259px; }
+.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b4 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-left: 259px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-top: 257.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-left: 257.67px; }
+.PaCrosshairBefore--b1.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b1.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-top: 257px; }
+.PaCrosshairBefore--b1.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b1.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-left: 257px; }
+.PaCrosshairBefore--b2.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b2.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-top: 256px; }
+.PaCrosshairBefore--b2.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b2.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-left: 256px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b3 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b3 .PaCrosshair__DotBox { margin-top: 262.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b3 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b3 .PaCrosshair__DotBox { margin-left: 262.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b4 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-top: 258.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b4 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-left: 258.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-top: 256.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-left: 256.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b2.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b2.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-top: 255.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b2.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b2.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-left: 255.67px; }
+.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-top: 255px; }
+.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-left: 255px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__Arm--flat,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-top: 254.67px; }
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__Arm--upright,
+.PaCrosshairBefore--b0.PaCrosshairBefore--b1.PaCrosshairBefore--b2.PaCrosshairBefore--b3.PaCrosshairBefore--b4 .PaCrosshair__DotBox { margin-left: 254.67px; }
+.PaCrosshairFade--b0 { opacity: 0.933; }
+.PaCrosshairFade--b1 { opacity: 0.867; }
+.PaCrosshairFade--b2 { opacity: 0.733; }
+.PaCrosshairFade--b3 { opacity: 0.467; }
+.PaCrosshairFade--b0.PaCrosshairFade--b1 { opacity: 0.800; }
+.PaCrosshairFade--b0.PaCrosshairFade--b2 { opacity: 0.667; }
+.PaCrosshairFade--b1.PaCrosshairFade--b2 { opacity: 0.600; }
+.PaCrosshairFade--b0.PaCrosshairFade--b3 { opacity: 0.400; }
+.PaCrosshairFade--b1.PaCrosshairFade--b3 { opacity: 0.333; }
+.PaCrosshairFade--b2.PaCrosshairFade--b3 { opacity: 0.200; }
+.PaCrosshairFade--b0.PaCrosshairFade--b1.PaCrosshairFade--b2 { opacity: 0.533; }
+.PaCrosshairFade--b0.PaCrosshairFade--b1.PaCrosshairFade--b3 { opacity: 0.267; }
+.PaCrosshairFade--b0.PaCrosshairFade--b2.PaCrosshairFade--b3 { opacity: 0.133; }
+.PaCrosshairFade--b1.PaCrosshairFade--b2.PaCrosshairFade--b3 { opacity: 0.067; }
+.PaCrosshairFade--b0.PaCrosshairFade--b1.PaCrosshairFade--b2.PaCrosshairFade--b3 { opacity: 0.000; }
+.PaCrosshair__Tint--red { background-color: #00fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b0 { background-color: #08fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b1 { background-color: #10fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b2 { background-color: #21fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b3 { background-color: #42fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b4 { background-color: #84fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b0.PaCrosshairRed--b1 { background-color: #19fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b0.PaCrosshairRed--b2 { background-color: #29fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b1.PaCrosshairRed--b2 { background-color: #31fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b0.PaCrosshairRed--b3 { background-color: #4afffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b1.PaCrosshairRed--b3 { background-color: #52fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b2.PaCrosshairRed--b3 { background-color: #63fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b0.PaCrosshairRed--b4 { background-color: #8cfffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b1.PaCrosshairRed--b4 { background-color: #94fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b2.PaCrosshairRed--b4 { background-color: #a5fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b3.PaCrosshairRed--b4 { background-color: #c5fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b0.PaCrosshairRed--b1.PaCrosshairRed--b2 { background-color: #3afffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b0.PaCrosshairRed--b1.PaCrosshairRed--b3 { background-color: #5afffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b0.PaCrosshairRed--b2.PaCrosshairRed--b3 { background-color: #6bfffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b1.PaCrosshairRed--b2.PaCrosshairRed--b3 { background-color: #73fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b0.PaCrosshairRed--b1.PaCrosshairRed--b4 { background-color: #9cfffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b0.PaCrosshairRed--b2.PaCrosshairRed--b4 { background-color: #adfffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b1.PaCrosshairRed--b2.PaCrosshairRed--b4 { background-color: #b5fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b0.PaCrosshairRed--b3.PaCrosshairRed--b4 { background-color: #cefffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b1.PaCrosshairRed--b3.PaCrosshairRed--b4 { background-color: #d6fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b2.PaCrosshairRed--b3.PaCrosshairRed--b4 { background-color: #e6fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b0.PaCrosshairRed--b1.PaCrosshairRed--b2.PaCrosshairRed--b3 { background-color: #7bfffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b0.PaCrosshairRed--b1.PaCrosshairRed--b2.PaCrosshairRed--b4 { background-color: #bdfffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b0.PaCrosshairRed--b1.PaCrosshairRed--b3.PaCrosshairRed--b4 { background-color: #defffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b0.PaCrosshairRed--b2.PaCrosshairRed--b3.PaCrosshairRed--b4 { background-color: #effffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b1.PaCrosshairRed--b2.PaCrosshairRed--b3.PaCrosshairRed--b4 { background-color: #f7fffffa; }
+.PaCrosshair__Tint.PaCrosshairRed--b0.PaCrosshairRed--b1.PaCrosshairRed--b2.PaCrosshairRed--b3.PaCrosshairRed--b4 { background-color: #fffffffa; }
+.PaCrosshair__Tint--green { background-color: #ff00fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b0 { background-color: #ff08fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b1 { background-color: #ff10fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b2 { background-color: #ff21fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b3 { background-color: #ff42fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b4 { background-color: #ff84fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b0.PaCrosshairGreen--b1 { background-color: #ff19fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b0.PaCrosshairGreen--b2 { background-color: #ff29fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b1.PaCrosshairGreen--b2 { background-color: #ff31fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b0.PaCrosshairGreen--b3 { background-color: #ff4afffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b1.PaCrosshairGreen--b3 { background-color: #ff52fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b2.PaCrosshairGreen--b3 { background-color: #ff63fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b0.PaCrosshairGreen--b4 { background-color: #ff8cfffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b1.PaCrosshairGreen--b4 { background-color: #ff94fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b2.PaCrosshairGreen--b4 { background-color: #ffa5fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b3.PaCrosshairGreen--b4 { background-color: #ffc5fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b0.PaCrosshairGreen--b1.PaCrosshairGreen--b2 { background-color: #ff3afffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b0.PaCrosshairGreen--b1.PaCrosshairGreen--b3 { background-color: #ff5afffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b0.PaCrosshairGreen--b2.PaCrosshairGreen--b3 { background-color: #ff6bfffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b1.PaCrosshairGreen--b2.PaCrosshairGreen--b3 { background-color: #ff73fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b0.PaCrosshairGreen--b1.PaCrosshairGreen--b4 { background-color: #ff9cfffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b0.PaCrosshairGreen--b2.PaCrosshairGreen--b4 { background-color: #ffadfffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b1.PaCrosshairGreen--b2.PaCrosshairGreen--b4 { background-color: #ffb5fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b0.PaCrosshairGreen--b3.PaCrosshairGreen--b4 { background-color: #ffcefffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b1.PaCrosshairGreen--b3.PaCrosshairGreen--b4 { background-color: #ffd6fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b2.PaCrosshairGreen--b3.PaCrosshairGreen--b4 { background-color: #ffe6fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b0.PaCrosshairGreen--b1.PaCrosshairGreen--b2.PaCrosshairGreen--b3 { background-color: #ff7bfffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b0.PaCrosshairGreen--b1.PaCrosshairGreen--b2.PaCrosshairGreen--b4 { background-color: #ffbdfffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b0.PaCrosshairGreen--b1.PaCrosshairGreen--b3.PaCrosshairGreen--b4 { background-color: #ffdefffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b0.PaCrosshairGreen--b2.PaCrosshairGreen--b3.PaCrosshairGreen--b4 { background-color: #ffeffffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b1.PaCrosshairGreen--b2.PaCrosshairGreen--b3.PaCrosshairGreen--b4 { background-color: #fff7fffa; }
+.PaCrosshair__Tint.PaCrosshairGreen--b0.PaCrosshairGreen--b1.PaCrosshairGreen--b2.PaCrosshairGreen--b3.PaCrosshairGreen--b4 { background-color: #fffffffa; }
+.PaCrosshair__Tint--blue { background-color: #ffff00fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b0 { background-color: #ffff08fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b1 { background-color: #ffff10fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b2 { background-color: #ffff21fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b3 { background-color: #ffff42fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b4 { background-color: #ffff84fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b0.PaCrosshairBlue--b1 { background-color: #ffff19fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b0.PaCrosshairBlue--b2 { background-color: #ffff29fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b1.PaCrosshairBlue--b2 { background-color: #ffff31fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b0.PaCrosshairBlue--b3 { background-color: #ffff4afa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b1.PaCrosshairBlue--b3 { background-color: #ffff52fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b2.PaCrosshairBlue--b3 { background-color: #ffff63fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b0.PaCrosshairBlue--b4 { background-color: #ffff8cfa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b1.PaCrosshairBlue--b4 { background-color: #ffff94fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b2.PaCrosshairBlue--b4 { background-color: #ffffa5fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b3.PaCrosshairBlue--b4 { background-color: #ffffc5fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b0.PaCrosshairBlue--b1.PaCrosshairBlue--b2 { background-color: #ffff3afa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b0.PaCrosshairBlue--b1.PaCrosshairBlue--b3 { background-color: #ffff5afa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b0.PaCrosshairBlue--b2.PaCrosshairBlue--b3 { background-color: #ffff6bfa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b1.PaCrosshairBlue--b2.PaCrosshairBlue--b3 { background-color: #ffff73fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b0.PaCrosshairBlue--b1.PaCrosshairBlue--b4 { background-color: #ffff9cfa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b0.PaCrosshairBlue--b2.PaCrosshairBlue--b4 { background-color: #ffffadfa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b1.PaCrosshairBlue--b2.PaCrosshairBlue--b4 { background-color: #ffffb5fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b0.PaCrosshairBlue--b3.PaCrosshairBlue--b4 { background-color: #ffffcefa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b1.PaCrosshairBlue--b3.PaCrosshairBlue--b4 { background-color: #ffffd6fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b2.PaCrosshairBlue--b3.PaCrosshairBlue--b4 { background-color: #ffffe6fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b0.PaCrosshairBlue--b1.PaCrosshairBlue--b2.PaCrosshairBlue--b3 { background-color: #ffff7bfa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b0.PaCrosshairBlue--b1.PaCrosshairBlue--b2.PaCrosshairBlue--b4 { background-color: #ffffbdfa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b0.PaCrosshairBlue--b1.PaCrosshairBlue--b3.PaCrosshairBlue--b4 { background-color: #ffffdefa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b0.PaCrosshairBlue--b2.PaCrosshairBlue--b3.PaCrosshairBlue--b4 { background-color: #ffffeffa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b1.PaCrosshairBlue--b2.PaCrosshairBlue--b3.PaCrosshairBlue--b4 { background-color: #fffff7fa; }
+.PaCrosshair__Tint.PaCrosshairBlue--b0.PaCrosshairBlue--b1.PaCrosshairBlue--b2.PaCrosshairBlue--b3.PaCrosshairBlue--b4 { background-color: #fffffffa; }
