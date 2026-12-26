@@ -94,7 +94,7 @@ const SETTINGS = {
         { section: "Crosshair", label: "Show spread" }),
     show_game_decals:       boolSetting(true, "Show the game's bullet holes and blood (r_csgo_render_decals). Only changes your own screen.",
         { section: "Impacts", label: "Show game decals" }),
-    show_impacts:           boolSetting(false, "A glowing dot where everybody's bullets hit, visible through walls: green for an accurate shot, red for an inaccurate one.",
+    show_impacts:           boolSetting(false, "A glowing dot where the bullets of players and bots hit, visible through walls: green for an accurate shot, red for an inaccurate one.",
         { section: "Impacts", label: "Show custom impacts" }),
     impact_mode:            numberSetting(0, 0, IMPACT_MODES.length - 1, "Shows a dot at a bullet's first impact, at all of its impacts or only at its last impact.",
         { section: "Impacts", label: "Impact mode", choices: IMPACT_MODES }),
@@ -108,6 +108,8 @@ const SETTINGS = {
         { section: "Impacts", label: "Fade-out" }),
     reload_open_settings:   boolSetting(true, "Press RELOAD to open the settings menu. If turned off, the pa_menu command still works: bind it to a key.",
         { section: "Settings menu", label: "[RELOAD] Open Settings" }),
+    esc_close_settings:     boolSetting(true, "Press ESC to close the settings menu. If turned off, the -pa_menu command still works: bind it to a key.",
+        { section: "Settings menu", label: "[ESC] Close Settings" }),
 };
 type SettingKey = keyof typeof SETTINGS;
 type BoolSettingKey = { [K in SettingKey]: (typeof SETTINGS)[K] extends BoolSetting ? K : never }[SettingKey];
@@ -148,9 +150,11 @@ const CHANGELOG: readonly ChangelogEntry[] = [
             "Keypress overlay with your speed and position",
             "Show spread: your weapon's inaccuracy and spread where your bullets go, with a static crosshair",
             "Show custom impacts: a dot where your bullets hit, green if the shot was accurate and red if not",
+            "Show game decals: turn it off to hide the game's bullet holes and blood",
             "Damage is printed to a message feed, the FEED tab keeps the last 200 messages",
             "Floating damage numbers in six colors",
             "Settings menu with [RELOAD], the settings can be exported to settings.log",
+            "[ESC] closes the settings menu",
         ],
     },
 ];
@@ -190,17 +194,10 @@ const HOME_SHOUTOUTS: readonly { name: string, text: string }[] = [
 // ============================================================================
 const NBSP = "\u00A0";
 const HOST_SLOT = 0;
-/** What `practiceaim` prints. */
-const COMMAND_HELP: readonly (readonly [command: string, description: string])[] = [
-    ["pa_menu [on/off]", "Open / close the settings menu."],
-    ["pa_settings [--setting value ...]", "View or change settings."],
-    ["pa_strafegraph [on/off]", "Toggle everybody's strafe graph (your speed and shots of the last 5 seconds)."],
-    ["pa_keypresses [on/off]", "Toggle the keypress overlay (your keys, speed and position)."],
-    ["pa_printdamage [on/off]", "Toggle damage reporting."],
-    ["pa_mouse_x / pa_mouse_y <move>", "MOVE in the settings: +pa_remapmouse has to bind the mouse axes to these."],
-    ["-practiceaim", "Clean up all entities created by the script."],
-];
-
+/** Instead of a slot: a class or text goes to all players. */
+const EVERYBODY = null;
+/** The game's tick rate. */
+const TICKS_PER_SECOND = 64;
 // ============================================================================
 // HELPERS
 // ============================================================================
@@ -298,36 +295,52 @@ class Sounds {
     }
 }
 
+/** A human player as the tick began. */
+type Human = {
+    readonly slot: number,
+    /** His body, null without one. */
+    readonly pawn: CSPlayerPawn | null,
+    /** Whom his overlays are of: himself, while he is dead or spectates the living player or bot he watches. */
+    readonly subject: CSPlayerPawn | null,
+};
+
 class Players {
+    /** Everybody in this tick (`update`), the bots too. */
+    static all: readonly CSPlayerController[] = [];
+    /** Everybody but the bots. */
+    static humans: readonly Human[] = [];
+
     static isValidEnt<T extends { IsValid(): boolean }>(e: T | null | undefined): e is NonNullable<T> { return !!(e && e.IsValid()); }
 
-    static getHostController(): CSPlayerController | null {
-        const controller = Instance.GetPlayerController(HOST_SLOT);
-        return Players.isValidEnt(controller) ? controller : null;
+    /** Every tick, before anything goes through the players. */
+    static update() {
+        Players.all = Instance.GetAllPlayerControllers().filter(c => Players.isValidEnt(c));
+        Players.humans = Players.all.filter(c => !c.IsBot()).map(player => {
+            const pawn = Players.bodyOf(player);
+            return { slot: player.GetPlayerSlot(), pawn, subject: pawn?.IsAlive() ? pawn : Players.watchedBy(player) };
+        });
     }
 
-    static getHostPawn(): CSPlayerPawn | null {
-        const pawn = Players.getHostController()?.GetPlayerPawn();
+    private static bodyOf(player: CSPlayerController): CSPlayerPawn | null {
+        const pawn = player.GetPlayerPawn();
         return Players.isValidEnt(pawn) ? pawn : null;
     }
 
-    /** Everybody but the bots. */
-    static getHumans(): CSPlayerController[] {
-        return Instance.GetAllPlayerControllers().filter(c => Players.isValidEnt(c) && !c.IsBot());
+    private static watchedBy(player: CSPlayerController): CSPlayerPawn | null {
+        const target = player.GetObserverPawn()?.GetObserverTarget();
+        if (!target) return null;
+        return Players.all.map(c => c.GetPlayerPawn()).find(p => p === target && p?.IsAlive()) ?? null;
+    }
+
+    /** Right now, for an event. */
+    static getHostPawn(): CSPlayerPawn | null {
+        const host = Instance.GetPlayerController(HOST_SLOT);
+        return Players.isValidEnt(host) ? Players.bodyOf(host) : null;
     }
 
     /** A player's or bot's pawn. */
     static isPawn(entity: Entity | undefined): boolean {
         return entity !== undefined && Instance.GetAllPlayerControllers().some(c => c.GetPlayerPawn() === entity);
-    }
-
-    /** Whom the player's overlays are of: himself, while he is dead or spectates the living player or bot he watches. */
-    static getSubject(player: CSPlayerController | null): CSPlayerPawn | null {
-        const pawn = player?.GetPlayerPawn();
-        if (Players.isValidEnt(pawn) && pawn.IsAlive()) return pawn;
-        const target = player?.GetObserverPawn()?.GetObserverTarget();
-        if (!target) return null;
-        return Instance.GetAllPlayerControllers().map(c => c.GetPlayerPawn()).find(p => p === target && p?.IsAlive()) ?? null;
     }
 }
 
@@ -371,9 +384,9 @@ class Weapons {
         return "fall";
     }
 
-    /** `icon` null: none. */
-    static drawIcon(layout: LayoutEntity, panelId: string, icon: string | null) {
-        layout.setFlags(panelId, "PaIcon--b", icon === null ? 0 : Weapons.ICON_CODES.get(icon) ?? 0);
+    /** `icon` null: none. `slot`: as in LayoutEntity.setClass. */
+    static drawIcon(layout: LayoutEntity, panelId: string, icon: string | null, slot?: number | null) {
+        layout.setFlags(panelId, "PaIcon--b", icon === null ? 0 : Weapons.ICON_CODES.get(icon) ?? 0, slot);
     }
 }
 
@@ -456,11 +469,11 @@ class LayoutEntity {
     private readonly sent = new Map<string, string | number | boolean>();
 
     /**
-     * `file`: its XML's name in FOLDER. `owner`: the slot of the one player who gets its classes and texts (null: everybody).
-     * The game sends a player's own state only to him: a hidden layout costs the others nothing while it changes.
+     * `file`: its XML's name in FOLDER. `owner`: the slot of the player who gets its classes and texts, unless a call names somebody
+     * else. The game sends a player's own state only to him: what changes for him costs the others nothing.
      */
     constructor(private readonly name: string, private readonly file: string, private readonly onNew: () => void,
-        private readonly owner: number | null = null) {}
+        private readonly owner: number) {}
 
     get isThere(): boolean { return this.find() !== null; }
 
@@ -507,7 +520,7 @@ class LayoutEntity {
         this.sent.set(key, value);
     }
 
-    /** Sets a class for one player (null: everybody), or takes it off. */
+    /** Sets a class for one player (EVERYBODY: for all), or takes it off. */
     private static write(entity: HudLayout, slot: number | null, panelId: string, cls: string, on: boolean) {
         if (slot === null) entity.SetHasClass(panelId, cls, on);
         else entity.SetHasClassForPlayer(slot, panelId, cls, on);
@@ -519,19 +532,19 @@ class LayoutEntity {
         else entity.SetHasClassForPlayer(slot, panelId, cls);
     }
 
-    /** A class the XML doesn't have there. `slot`: the one player who gets it (null: everybody). */
-    setClass(panelId: string, cls: string, on: boolean, slot = this.owner) {
+    /** A class the XML doesn't have there. `slot`: the one player who gets it, or EVERYBODY. */
+    setClass(panelId: string, cls: string, on: boolean, slot: number | null = this.owner) {
         this.send(`${panelId}.${cls}@${slot}`, on, false, entity => {
             if (on) LayoutEntity.write(entity, slot, panelId, cls, true);
             else LayoutEntity.revert(entity, slot, panelId, cls);
         });
     }
 
-    /** A panel that is Hidden in the XML, for one player only. */
-    showForPlayer(slot: number, panelId: string, shown: boolean) {
-        this.send(`${panelId} shown@${slot}`, shown, false, entity => {
-            if (shown) entity.SetHasClassForPlayer(slot, panelId, "Hidden", false);
-            else entity.SetHasClassForPlayer(slot, panelId, "Hidden");
+    /** A panel that is Hidden in the XML, for the owner. */
+    show(panelId: string, shown: boolean) {
+        this.send(`${panelId} shown`, shown, false, entity => {
+            if (shown) LayoutEntity.write(entity, this.owner, panelId, "Hidden", false);
+            else LayoutEntity.revert(entity, this.owner, panelId, "Hidden");
         });
     }
 
@@ -548,7 +561,7 @@ class LayoutEntity {
     }
 
     /** A number as the flags `${prefix}0..`: only the ones that differ from what was sent. `slot`: as in setClass. */
-    setFlags(panelId: string, prefix: string, code: number, slot = this.owner) {
+    setFlags(panelId: string, prefix: string, code: number, slot: number | null = this.owner) {
         const key = `${panelId}|${prefix}@${slot}`;
         this.send(key, code, 0, entity => {
             const old = this.sent.get(key) as number | undefined ?? 0;
@@ -561,7 +574,7 @@ class LayoutEntity {
     }
 
     /** `slot`: as in setClass. */
-    setText(panelId: string, varName: string, text: string, slot = this.owner) {
+    setText(panelId: string, varName: string, text: string, slot: number | null = this.owner) {
         this.send(`${panelId}:${varName}@${slot}`, text, "", entity => {
             if (slot === null) entity.SetDialogVariableString(panelId, varName, text);
             else entity.SetDialogVariableStringForPlayer(slot, panelId, varName, text);
@@ -574,7 +587,7 @@ class LayoutEntity {
     }
 }
 
-/** The main layout's frame: the host's settings menu, mouse cursor and hint line, and everybody's title at the start. */
+/** The main layout's frame: the host's settings menu, mouse cursor and hint line, and every player's title at the start. */
 class Hud {
     /** The title fades in this long after the start: the layout has to be there first. */
     private static readonly TITLE_DELAY_SECONDS = 0.1;
@@ -600,12 +613,12 @@ class Hud {
 
     static update(hostPawn: CSPlayerPawn | null) {
         Hud.drawTitles();
-        mainLayout.showForPlayer(HOST_SLOT, "pa_settings", settings.isOpen);
+        mainLayout.show("pa_settings", settings.isOpen);
         mainLayout.setInputCapture(settings.isOpen || overlayMover.isPlacing);
         mainLayout.setClass(OverlayMover.CATCHER_PANEL, "On", overlayMover.isCarrying);
         const reloadOpens = SETTINGS.reload_open_settings.value && !settings.isOpen && hostPawn?.IsAlive() === true;
         const hint = overlayMover.isPlacing ? Hud.MOVE_HINT : reloadOpens ? Hud.RELOAD_HINT : null;
-        mainLayout.setClass("pa_hint", "Visible", hint !== null, HOST_SLOT);
+        mainLayout.setClass("pa_hint", "Visible", hint !== null);
         if (hint !== null) mainLayout.setText("pa_hint", "hint_text", hint);      // else it keeps its text while it fades out
     }
 }
@@ -652,12 +665,12 @@ class DamageFeed {
         return `[${TextUtil.formatClock(m.time)}] ${m.name} received ${m.damage} damage: ${m.icon}${m.hitGroup && ` ${m.hitGroup}`}`;
     }
 
-    /** A message's parts, in the feed or on the FEED page. */
-    static drawLine(rowId: string, weaponId: string, m: DamageMessage) {
-        mainLayout.setText(rowId, "damage_name", m.name);
-        mainLayout.setText(rowId, "damage_amount", String(m.damage));
-        mainLayout.setText(rowId, "damage_hit_group", m.hitGroup);
-        Weapons.drawIcon(mainLayout, weaponId, m.icon);
+    /** A message's parts, in the feed (`slot`: EVERYBODY) or on the host's FEED page. */
+    static drawLine(rowId: string, weaponId: string, m: DamageMessage, slot: number | null) {
+        mainLayout.setText(rowId, "damage_name", m.name, slot);
+        mainLayout.setText(rowId, "damage_amount", String(m.damage), slot);
+        mainLayout.setText(rowId, "damage_hit_group", m.hitGroup, slot);
+        Weapons.drawIcon(mainLayout, weaponId, m.icon, slot);
     }
 
     /** Every tick: messages past their lifetime go, and a change is drawn, the newest message at the bottom. */
@@ -670,8 +683,8 @@ class DamageFeed {
         this.dirty = false;
         for (let i = 0; i < DamageFeed.MAX_MESSAGES; i++) {
             const m = kept[kept.length - 1 - i];
-            mainLayout.setClass(`pa_message_${i}`, "Visible", !!m);
-            if (m) DamageFeed.drawLine(`pa_message_${i}`, `pa_message_weapon_${i}`, m);
+            mainLayout.setClass(`pa_message_${i}`, "Visible", !!m, EVERYBODY);
+            if (m) DamageFeed.drawLine(`pa_message_${i}`, `pa_message_weapon_${i}`, m, EVERYBODY);
         }
     }
 }
@@ -837,7 +850,7 @@ type SettingsWindowRow = { kind: "head", title: string } | { kind: "row", key: S
 class SettingsWindow {
     private static readonly PAGES: readonly SettingsWindowPage[] = ["home", "settings", "feed", "changelog"];
     /** What the layout has room for. */
-    private static readonly MAX_ROWS = 23;
+    private static readonly MAX_ROWS = 24;
     private static readonly MAX_CHOICES = 3;
     private static readonly MAX_FEED_ROWS = 20;
     private static readonly MAX_CHANGELOG_VERSIONS = 10;
@@ -1004,7 +1017,7 @@ class SettingsWindow {
             L.setClass(id, "Hidden", !m);
             if (!m) continue;
             L.setText(id, "feed_clock", TextUtil.formatClock(m.time));
-            DamageFeed.drawLine(id, `pa_feed_weapon_${i}`, m);
+            DamageFeed.drawLine(id, `pa_feed_weapon_${i}`, m, HOST_SLOT);
         }
     }
 
@@ -1375,22 +1388,22 @@ class OverlayMover {
      */
     drawOffset(layout: LayoutEntity, root: string, shiftPrefix: string, overlay: OffsetKeys) {
         const { x, y } = this.offsetOf(overlay);
-        layout.setClass(root, "NegX", x < 0, HOST_SLOT);
-        layout.setClass(root, "NegY", y < 0, HOST_SLOT);
+        layout.setClass(root, "NegX", x < 0);
+        layout.setClass(root, "NegY", y < 0);
         for (let bit = 0; bit < OverlayMover.SHIFT_BITS; bit++) {
-            layout.setClass(`${shiftPrefix}${bit}`, "X", ((Math.abs(x) >> bit) & 1) === 1, HOST_SLOT);
-            layout.setClass(`${shiftPrefix}${bit}`, "Y", ((Math.abs(y) >> bit) & 1) === 1, HOST_SLOT);
+            layout.setClass(`${shiftPrefix}${bit}`, "X", ((Math.abs(x) >> bit) & 1) === 1);
+            layout.setClass(`${shiftPrefix}${bit}`, "Y", ((Math.abs(y) >> bit) & 1) === 1);
         }
     }
 
     /** The host's overlay's box while it is placed. */
     drawBox(layout: LayoutEntity, boxPanel: string, overlay: OffsetKeys) {
         const isMoving = this.isMoving(overlay);
-        layout.setClass(boxPanel, "On", isMoving, HOST_SLOT);
-        layout.setClass(boxPanel, "Selected", isMoving && this.isCarrying, HOST_SLOT);
+        layout.setClass(boxPanel, "On", isMoving);
+        layout.setClass(boxPanel, "Selected", isMoving && this.isCarrying);
         if (!isMoving) return;
         const { x, y } = this.offsetOf(overlay);
-        layout.setText(boxPanel, "move_pos", `X ${x}   Y ${y}`, HOST_SLOT);
+        layout.setText(boxPanel, "move_pos", `X ${x}   Y ${y}`);
     }
 }
 
@@ -1398,6 +1411,8 @@ class OverlayMover {
 class MenuInput {
     /** [USE] opens the buy menu in a buy zone: closed again on the next tick. */
     private closesBuyMenu = false;
+    /** pa_menuopen was fired last, not pa_menuclose: the cfg's aliases let ESC run -pa_menu while the menu is open. */
+    private escActive = false;
 
     update(pawn: CSPlayerPawn | null) {
         if (this.closesBuyMenu) Console.ClientCommand(HOST_SLOT, "buymenu 0");
@@ -1410,10 +1425,23 @@ class MenuInput {
             if (use || reload) overlayMover.finish(use, true);
         } else if (settings.isOpen) {
             this.closesBuyMenu = use;
-            // [RELOAD] closes the export bar first, then the menu.
-            if (reload && settingsTransfer.exportOpen) settingsTransfer.closeExport();
-            else if (reload) settings.closeMenu();
+            if (reload) this.closeTop();
         } else if (reload && SETTINGS.reload_open_settings.value && !pawn.IsBuyMenuOpen()) settings.openMenu();
+    }
+
+    /** -pa_menu: MOVE is aborted (the menu comes back), else the export bar closes, else the menu. */
+    closeTop() {
+        if (overlayMover.isPlacing) overlayMover.finish(false, true);
+        else if (settingsTransfer.exportOpen) settingsTransfer.closeExport();
+        else settings.closeMenu();
+    }
+
+    /** Once per tick: esc_close_settings. */
+    updateEsc() {
+        const active = SETTINGS.esc_close_settings.value && (settings.isOpen || overlayMover.isPlacing);
+        if (active === this.escActive) return;
+        this.escActive = active;
+        Console.ServerCommand(active ? "pa_menuopen" : "pa_menuclose");
     }
 }
 
@@ -1423,11 +1451,18 @@ class MenuInput {
 /** A client cvar CvarReader reads: the whole numbers it may have and the command that answers (one character keeps the lines short). */
 type ClientCvar = { readonly name: string, readonly values: readonly number[], readonly answer: string };
 type CvarValues = ReadonlyMap<ClientCvar, number>;
-type CvarRead = { lines: string[], answersLeft: number, ticksLeft: number, values: Map<ClientCvar, number>, done: (values: CvarValues) => void };
+type CvarRead = {
+    cvars: readonly ClientCvar[], done: (values: CvarValues) => void, values: Map<ClientCvar, number>,
+    /** Lines to send, answers to come, ticks until those that don't come are given up. */
+    lines: string[], answersLeft: number, ticksLeft: number,
+    /** Asked for every value, not only for those seen before. */
+    isInFull: boolean,
+};
 
 /**
  * Reads client cvars of the host. Scripts can't, but `toggle <cvar> ";<miss>" 0 ";<answer> 0" 1 ";<answer> 1" ...` runs the entry
- * after the current value as a command, or the first one if the value isn't listed. Numbers in answers are base 36 (shorter).
+ * after the current value as a command, or the first one if the value isn't listed. Numbers in answers are base 36 (shorter). A cvar
+ * is asked for the values it had in earlier reads first: one line instead of up to 137.
  */
 class CvarReader {
     static readonly MISS_COMMAND = "ɭ";
@@ -1441,29 +1476,43 @@ class CvarReader {
     private static readonly QUIET_TICKS = 8;
     /** The first one runs, the others wait. */
     private readonly reads: CvarRead[] = [];
+    /** The values each cvar had so far. */
+    private readonly seen = new Map<ClientCvar, Set<number>>();
     private quietTicksLeft = 0;
 
     /** `done` gets the values some ticks later, without those that aren't listed. */
     read(cvars: readonly ClientCvar[], done: (values: CvarValues) => void) {
-        const lines = cvars.flatMap(CvarReader.linesOf);
-        this.reads.push({ lines, answersLeft: lines.length, ticksLeft: CvarReader.TIMEOUT_TICKS, values: new Map(), done });
-        if (this.reads.length === 1) this.sendBatch();
+        this.reads.push({ cvars, done, values: new Map(), lines: [], answersLeft: 0, ticksLeft: 0, isInFull: false });
+        if (this.reads.length === 1) this.ask(cvars);
     }
 
-    private static linesOf(cvar: ClientCvar): string[] {
+    /** Sends the lines about `cvars` for the first read. */
+    private ask(cvars: readonly ClientCvar[]) {
+        const read = this.reads[0];
+        read.lines = cvars.flatMap(cvar => CvarReader.linesOf(cvar, (read.isInFull ? undefined : this.seen.get(cvar)) ?? cvar.values));
+        read.answersLeft = read.lines.length;
+        read.ticksLeft = CvarReader.TIMEOUT_TICKS;
+        this.sendBatch();
+    }
+
+    private static linesOf(cvar: ClientCvar, values: Iterable<number>): string[] {
         // An on/off cvar has both its values listed, and the game prints an error for what it can't take as one.
-        const start = cvar.values.length === 2 ? `toggle ${cvar.name}` : `toggle ${cvar.name} ";${CvarReader.MISS_COMMAND}"`;
+        const isSwitch = String(cvar.values) === "0,1";
+        const start = isSwitch ? `toggle ${cvar.name}` : `toggle ${cvar.name} ";${CvarReader.MISS_COMMAND}"`;
+        const startBytes = TextUtil.byteLength(start);
         const lines: string[] = [];
-        let line = start;
-        let args = 3;
-        for (const value of cvar.values) {
+        let line = start, bytes = startBytes, args = 3;
+        for (const value of isSwitch ? cvar.values : values) {
             const pair = ` ${value} ";${cvar.answer} ${value.toString(36)}"`;
-            if (args + 2 > CvarReader.MAX_ARGS || TextUtil.byteLength(line + pair) > ConsoleUtil.MAX_COMMAND_LENGTH) {
+            const pairBytes = TextUtil.byteLength(pair);
+            if (args + 2 > CvarReader.MAX_ARGS || bytes + pairBytes > ConsoleUtil.MAX_COMMAND_LENGTH) {
                 lines.push(line);
                 line = start;
+                bytes = startBytes;
                 args = 3;
             }
             line += pair;
+            bytes += pairBytes;
             args += 2;
         }
         return [...lines, line];
@@ -1486,7 +1535,10 @@ class CvarReader {
         const read = this.reads[0];
         if (!read) return;
         read.answersLeft--;
-        if (cvar) read.values.set(cvar, parseInt(value, 36));
+        if (!cvar) return;
+        const n = parseInt(value, 36);
+        read.values.set(cvar, n);
+        this.seen.set(cvar, (this.seen.get(cvar) ?? new Set()).add(n));
     }
 
     /** Once per tick. */
@@ -1496,8 +1548,14 @@ class CvarReader {
         if (!read) return;
         if (read.lines.length > 0) { this.sendBatch(); return; }
         if (read.answersLeft > 0 && --read.ticksLeft > 0) return;
+        const changed = read.isInFull ? [] : read.cvars.filter(cvar => !read.values.has(cvar) && this.seen.has(cvar));
+        if (changed.length > 0) {
+            read.isInFull = true;
+            this.ask(changed);
+            return;
+        }
         this.reads.shift();
-        if (this.reads.length > 0) this.sendBatch();
+        if (this.reads.length > 0) this.ask(this.reads[0].cvars);
         read.done(read.values);
     }
 }
@@ -1548,23 +1606,23 @@ const DOT_STYLE = 6;
  * `height` to his screen's.
  */
 const CROSSHAIR_CVARS = {
-    style:     { name: "cl_crosshairstyle",          values: MathUtil.range(0, 9),   answer: "ɐ" },
-    recoil:    { name: "cl_crosshair_recoil",        values: [0, 1],                 answer: "ɒ" },
-    height:    { name: "cl_crosshair_screen_height", values: [480, 600, 720, 768, 800, 864, 900, 960, 1024, 1050, 1080, 1152, 1200, 1440, 1600, 1800, 2160], answer: "ɘ" },
-    gap:       { name: "cl_crosshair_gap",           values: [...MathUtil.range(0, 63), ...MathUtil.range(-10, -1)], answer: "ɚ" },
-    length:    { name: "cl_crosshair_length",        values: MathUtil.range(0, 63),  answer: "ɜ" },
-    thickness: { name: "cl_crosshair_thickness",     values: MathUtil.range(0, 32),  answer: "ɝ" },
-    outline:   { name: "cl_crosshair_drawoutline",   values: [0, 1, 2],              answer: "ɞ" },
-    dot:       { name: "cl_crosshairdot",            values: [0, 1],                 answer: "ɟ" },
-    tStyle:    { name: "cl_crosshair_t",             values: [0, 1],                 answer: "ɡ" },
-    fillRed:   { name: "cl_crosshaircolor_r",        values: MathUtil.range(0, 255), answer: "ɢ" },
-    fillGreen: { name: "cl_crosshaircolor_g",        values: MathUtil.range(0, 255), answer: "ɤ" },
-    fillBlue:  { name: "cl_crosshaircolor_b",        values: MathUtil.range(0, 255), answer: "ɥ" },
-    fillAlpha: { name: "cl_crosshaircolor_a",        values: MathUtil.range(0, 255), answer: "ɦ" },
-    lineRed:   { name: "cl_crosshairoutline_r",      values: MathUtil.range(0, 255), answer: "ɨ" },
-    lineGreen: { name: "cl_crosshairoutline_g",      values: MathUtil.range(0, 255), answer: "ɩ" },
-    lineBlue:  { name: "cl_crosshairoutline_b",      values: MathUtil.range(0, 255), answer: "ɪ" },
-    lineAlpha: { name: "cl_crosshairoutline_a",      values: MathUtil.range(0, 255), answer: "ɫ" },
+    style:     { name: "cl_crosshairstyle",          values: MathUtil.range(0, 9),      answer: "ɐ" },
+    recoil:    { name: "cl_crosshair_recoil",        values: [0, 1],                    answer: "ɒ" },
+    height:    { name: "cl_crosshair_screen_height", values: MathUtil.range(240, 4320), answer: "ɘ" },
+    gap:       { name: "cl_crosshair_gap",           values: MathUtil.range(-100, 100), answer: "ɚ" },
+    length:    { name: "cl_crosshair_length",        values: MathUtil.range(0, 255),    answer: "ɜ" },
+    thickness: { name: "cl_crosshair_thickness",     values: MathUtil.range(0, 32),     answer: "ɝ" },
+    outline:   { name: "cl_crosshair_drawoutline",   values: [0, 1, 2],                 answer: "ɞ" },
+    dot:       { name: "cl_crosshairdot",            values: [0, 1],                    answer: "ɟ" },
+    tStyle:    { name: "cl_crosshair_t",             values: [0, 1],                    answer: "ɡ" },
+    fillRed:   { name: "cl_crosshaircolor_r",        values: MathUtil.range(0, 255),    answer: "ɢ" },
+    fillGreen: { name: "cl_crosshaircolor_g",        values: MathUtil.range(0, 255),    answer: "ɤ" },
+    fillBlue:  { name: "cl_crosshaircolor_b",        values: MathUtil.range(0, 255),    answer: "ɥ" },
+    fillAlpha: { name: "cl_crosshaircolor_a",        values: MathUtil.range(0, 255),    answer: "ɦ" },
+    lineRed:   { name: "cl_crosshairoutline_r",      values: MathUtil.range(0, 255),    answer: "ɨ" },
+    lineGreen: { name: "cl_crosshairoutline_g",      values: MathUtil.range(0, 255),    answer: "ɩ" },
+    lineBlue:  { name: "cl_crosshairoutline_b",      values: MathUtil.range(0, 255),    answer: "ɪ" },
+    lineAlpha: { name: "cl_crosshairoutline_a",      values: MathUtil.range(0, 255),    answer: "ɫ" },
 } satisfies Record<string, ClientCvar>;
 
 /** A copy of the host's crosshair in the middle of the screen, drawn by the HUD (css: crosshair.py): a dot if it is one, else a static cross whatever its style is. */
@@ -1578,14 +1636,14 @@ class CrosshairCopy {
     private static readonly LAST_COLOR = 31;
     private static readonly LAST_FADE = 15;
 
-    show(shown: boolean) { mainLayout.showForPlayer(HOST_SLOT, CrosshairCopy.PANEL, shown); }
+    show(shown: boolean) { mainLayout.show(CrosshairCopy.PANEL, shown); }
 
     /** `screenHeight`: of his screen, in pixels. */
     draw(values: CvarValues, screenHeight: number) {
         const C = CrosshairCopy;
         const get = (key: keyof typeof CROSSHAIR_CVARS) => values.get(CROSSHAIR_CVARS[key])!;
         const flags = (panelId: string, name: string, step: number, last: number) =>
-            mainLayout.setFlags(panelId, `PaCrosshair${name}--b`, MathUtil.clamp(step, 0, last), HOST_SLOT);
+            mainLayout.setFlags(panelId, `PaCrosshair${name}--b`, MathUtil.clamp(step, 0, last));
         const onScreen = (key: "gap" | "length" | "thickness") => Math.round(get(key) * screenHeight / get("height"));
         // Twice the HUD pixels: whole ones if the game rounds them to this many pixels again, else a third more (one step).
         const steps = (pixels: number) => {
@@ -1609,7 +1667,7 @@ class CrosshairCopy {
             NoDot: isNone || (!isDot && get("dot") === 0),
             NoTop: get("tStyle") === 1,
         };
-        for (const [cls, on] of Object.entries(classes)) mainLayout.setClass(C.PANEL, cls, on, HOST_SLOT);
+        for (const [cls, on] of Object.entries(classes)) mainLayout.setClass(C.PANEL, cls, on);
         for (const layer of ["fill", "line"] as const) {
             const panelId = `${C.PANEL}_${layer}`;
             flags(panelId, "Fade", Math.round((1 - get(`${layer}Alpha`) / 255) * C.LAST_FADE), C.LAST_FADE);
@@ -1744,7 +1802,7 @@ class KeypressOverlay {
         const K = KeypressOverlay;
         // The settings menu would let it shine through.
         const isShown = overlayMover.isMoving(K.OFFSET) || (SETTINGS.keypresses.value && subject !== null && !settings.isOpen);
-        mainLayout.showForPlayer(HOST_SLOT, K.ROOT_PANEL, isShown);
+        mainLayout.show(K.ROOT_PANEL, isShown);
         overlayMover.drawBox(mainLayout, K.BOX_PANEL, K.OFFSET);
         if (!isShown) return;
         overlayMover.drawOffset(mainLayout, K.ROOT_PANEL, "pa_keys_shift_", K.OFFSET);
@@ -1754,12 +1812,12 @@ class KeypressOverlay {
             const down = subject.IsInputPressed(input) || subject.WasInputJustPressed(input);
             const left = this.holdLeft.get(panelId) ?? 0;
             this.holdLeft.set(panelId, down ? K.RELEASE_HOLD_TICKS : Math.max(0, left - 1));
-            mainLayout.setClass(panelId, "Pressed", down || left > 0, HOST_SLOT);
+            mainLayout.setClass(panelId, "Pressed", down || left > 0);
         }
         const v = subject.GetAbsVelocity();
-        mainLayout.setText(K.ROOT_PANEL, "keys_speed", String(Math.round(Math.hypot(v.x, v.y))), HOST_SLOT);
+        mainLayout.setText(K.ROOT_PANEL, "keys_speed", String(Math.round(Math.hypot(v.x, v.y))));
         const pos = subject.GetAbsOrigin();
-        for (const axis of ["x", "y", "z"] as const) mainLayout.setText(K.ROOT_PANEL, `keys_${axis}`, K.formatCoord(pos[axis]), HOST_SLOT);
+        for (const axis of ["x", "y", "z"] as const) mainLayout.setText(K.ROOT_PANEL, `keys_${axis}`, K.formatCoord(pos[axis]));
     }
 
     /** Two decimals, no "-0.00". */
@@ -1796,7 +1854,7 @@ type GraphVersion = {
 };
 
 /**
- * strafe_graph: a player's speed (Players.getSubject) over the last 5.5 s with its shots and jumps, for that player, on a
+ * strafe_graph: a player's speed (Human.subject) over the last 5.5 s with its shots and jumps, for that player, on a
  * layout entity of its own: practiceaim_graph.xml, or practiceaim_graph_lowfps.xml with strafe_graph_low_fps. The line is
  * CHUNKS chunks of CHUNK ticks in nested columns, sliding left a chunk at a time. Every tick is read in both versions. The
  * settings are the host's for everybody; only the position (strafe_graph_x / _y) is just for the host's own graph.
@@ -1812,7 +1870,6 @@ class StrafeGraph {
     private static readonly MAX_PANEL = "pa_sg_max";
     private static readonly GUN_PANEL = "pa_sg_gun";
     private static readonly STEPS_PANEL = "pa_sg_steps";
-    private static readonly TICKS_PER_SECOND = 64;
     /** Ticks per chunk (0.5 s) and chunks (css Chunk--at0..14); ticks in view (5.5 s: the max is of them). */
     private static readonly CHUNK = 32;
     private static readonly CHUNKS = 15;
@@ -1955,7 +2012,7 @@ class StrafeGraph {
             this.layout.create();
             return;
         }
-        this.layout.showForPlayer(this.slot, StrafeGraph.ROOT_PANEL, subject !== null);
+        this.layout.show(StrafeGraph.ROOT_PANEL, subject !== null);
         if (subject !== this.subject) {
             this.subject = subject;
             this.forgetSubject();
@@ -2039,12 +2096,12 @@ class StrafeGraph {
     }
 
     /** The game's tick: a sample's number. */
-    static tickNow(): number { return Math.round(Instance.GetGameTime() * StrafeGraph.TICKS_PER_SECOND); }
+    static tickNow(): number { return Math.round(Instance.GetGameTime() * TICKS_PER_SECOND); }
 
     /** Whether a landing at tick `landedAt` (null: none) is less than the gun's recovery time before `tick` (LAND_RECOVERY). */
     private static isLanding(gun: string | null, landedAt: number | null, tick: number): boolean {
         const recovery = gun ? StrafeGraph.LAND_RECOVERY[gun] ?? 0 : 0;
-        return landedAt !== null && tick - landedAt < recovery * StrafeGraph.TICKS_PER_SECOND;
+        return landedAt !== null && tick - landedAt < recovery * TICKS_PER_SECOND;
     }
 
     /** Slow enough for an accurate shot. `top`: the gun's top speed. */
@@ -2322,8 +2379,8 @@ class StrafeGraph {
 
     /** MOVE's click target at the graph's place, on the main layout. */
     private drawMover(moving: boolean) {
-        mainLayout.showForPlayer(HOST_SLOT, StrafeGraph.MOVER_PANEL, moving);
-        mainLayout.setClass(StrafeGraph.HIT_PANEL, "On", moving, HOST_SLOT);
+        mainLayout.show(StrafeGraph.MOVER_PANEL, moving);
+        mainLayout.setClass(StrafeGraph.HIT_PANEL, "On", moving);
         if (moving) overlayMover.drawOffset(mainLayout, StrafeGraph.MOVER_PANEL, "pa_sg_mover_shift_", StrafeGraph.OFFSET);
     }
 }
@@ -2338,11 +2395,11 @@ class StrafeGraphs {
 
     /** Once per tick. */
     update() {
-        const viewers = new Map(Players.getHumans().map(player => [player.GetPlayerSlot(), player]));
+        const viewers = new Map(Players.humans.map(human => [human.slot, human]));
         for (const slot of viewers.keys()) if (!this.graphs.has(slot)) this.graphs.set(slot, new StrafeGraph(slot));
         for (const [slot, graph] of this.graphs) {
             const viewer = viewers.get(slot);
-            if (viewer) graph.update(Players.getSubject(viewer));
+            if (viewer) graph.update(viewer.subject);
             else if (graph.removeLayout()) this.graphs.delete(slot);
         }
     }
@@ -2376,7 +2433,6 @@ class ImpactDot {
     /** It starts 2 ticks after its move (START_DELAY, s): by then the players' games know its new place. */
     private static readonly START_TICKS = 2;
     private static readonly START_DELAY = 0.03;
-    private static readonly TICKS_PER_SECOND = 64;
     private static readonly MIN_TICKS_BETWEEN = 4.5;
     /** Looked up again when it is gone. */
     private entity: Entity | undefined;
@@ -2406,22 +2462,22 @@ class ImpactDot {
         entity.Teleport({ position: { x, y, z: z - ImpactDot.ABOVE } });
         this.color = color;
         this.brightness = 1;
-        this.fullTicksLeft = ImpactDot.START_TICKS + SETTINGS.impact_stay.value * ImpactDot.TICKS_PER_SECOND;
-        this.fadeTicks = SETTINGS.impact_fade.value * ImpactDot.TICKS_PER_SECOND;
+        this.fullTicksLeft = ImpactDot.START_TICKS + SETTINGS.impact_stay.value * TICKS_PER_SECOND;
+        this.fadeTicks = SETTINGS.impact_fade.value * TICKS_PER_SECOND;
         this.sendColor(color, ImpactDot.START_DELAY);
         this.send("Start", undefined, ImpactDot.START_DELAY);
     }
 
     /** So many a player needs: with the fastest guns, a bullet hits every MIN_TICKS_BETWEEN ticks while the older dots still fade out. */
     static countNeeded(): number {
-        const busyTicks = ImpactDot.START_TICKS + SETTINGS.impact_trail.value * ImpactDot.TICKS_PER_SECOND + 1;
+        const busyTicks = ImpactDot.START_TICKS + SETTINGS.impact_trail.value * TICKS_PER_SECOND + 1;
         return 1 + Math.ceil(busyTicks / ImpactDot.MIN_TICKS_BETWEEN);
     }
 
     /** The next bullet has hit: it fades out from when that one's dot is there. */
     giveWay() {
         this.fullTicksLeft = Math.min(this.fullTicksLeft, ImpactDot.START_TICKS);
-        this.fadeTicks = SETTINGS.impact_trail.value * ImpactDot.TICKS_PER_SECOND;
+        this.fadeTicks = SETTINGS.impact_trail.value * TICKS_PER_SECOND;
     }
 
     /** Once per tick. */
@@ -2529,7 +2585,7 @@ class PlayerImpacts {
     onPlayerLand() { this.landedAt = StrafeGraph.tickNow(); }
 }
 
-/** show_impacts: the dots of everybody but the bots. They are in the world: everybody sees everybody's. */
+/** show_impacts: the dots of every player and bot. They are in the world: everybody sees everybody's. */
 class Impacts {
     /** By player slot. */
     private readonly players = new Map<number, PlayerImpacts>();
@@ -2541,7 +2597,7 @@ class Impacts {
             this.isLoaded = true;
             Instance.Precache({ resources: [...ImpactDot.RESOURCES] });     // for friends too
         }
-        const slots = SETTINGS.show_impacts.value ? Players.getHumans().map(player => player.GetPlayerSlot()) : [];
+        const slots = SETTINGS.show_impacts.value ? Players.all.map(player => player.GetPlayerSlot()) : [];
         for (const slot of slots) if (!this.players.has(slot)) this.players.set(slot, new PlayerImpacts(slot));
         for (const [slot, impacts] of this.players) {
             if (slots.includes(slot)) continue;
@@ -2575,30 +2631,44 @@ class Impacts {
 // ============================================================================
 // COMMANDS, EVENTS, GAME LOOP
 // ============================================================================
+/** The console commands, in the order the help lists them. */
 class Commands {
+    /** What `practiceaim` prints. */
+    private static readonly help: [usage: string, text: string][] = [];
+
     static registerAll() {
-        Console.RegisterCheatCommand("practiceaim", Commands.practiceaim);
-        Console.RegisterCheatCommand("pa_menu", (argStr) => {
+        Commands.register("pa_menu [on/off]", "Open / close the settings menu.", (argStr) => {
             if (TextUtil.parseToggleState(argStr, settings.isOpen)) settings.openMenu();
             else settings.closeMenu();
         });
-        Console.RegisterCheatCommand("pa_settings", (argStr) => settings.command(argStr));
-        Commands.registerToggle("pa_strafegraph", "strafe_graph");
-        Commands.registerToggle("pa_keypresses", "keypresses");
-        Commands.registerToggle("pa_printdamage", "print_damage");
+        Commands.register("-pa_menu", "Close the settings menu. MOVE or the export bar closes first.", () => menuInput.closeTop());
+        Commands.register("pa_settings [--setting value ...]", "View or change settings.", (argStr) => settings.command(argStr));
+        Commands.registerToggle("pa_strafegraph", "Toggle everybody's strafe graph (your speed and shots of the last 5 seconds).", "strafe_graph");
+        Commands.registerToggle("pa_keypresses", "Toggle the keypress overlay (your keys, speed and position).", "keypresses");
+        Commands.registerToggle("pa_printdamage", "Toggle damage reporting.", "print_damage");
+        Commands.help.push(["pa_mouse_x / pa_mouse_y <move>", "MOVE in the settings: +pa_remapmouse has to bind the mouse axes to these."]);
+        // Fired many times per tick; the first argument is the movement.
+        Console.RegisterCheatCommand("pa_mouse_x", (argStr) => overlayMover.addMouseDelta(parseFloat(argStr), 0));
+        Console.RegisterCheatCommand("pa_mouse_y", (argStr) => overlayMover.addMouseDelta(0, parseFloat(argStr)));
+        Commands.register("-practiceaim", "Clean up all entities created by the script.", Commands.shutdown);
+
+        // Not in the help: the help itself, and what CvarReader's toggles run.
+        Console.RegisterCheatCommand("practiceaim", Commands.practiceaim);
         Console.RegisterCheatCommand(CvarReader.MISS_COMMAND, () => cvarReader.onAnswer());
         for (const cvar of [...Object.values(SETTING_CVARS), ...Object.values(CROSSHAIR_CVARS)]) {
             Console.RegisterCheatCommand(cvar.answer, (argStr) => cvarReader.onAnswer(cvar, argStr));
         }
-        // Fired many times per tick by the remapped mouse axes (+pa_remapmouse); the first argument is the movement.
-        Console.RegisterCheatCommand("pa_mouse_x", (argStr) => overlayMover.addMouseDelta(parseFloat(argStr), 0));
-        Console.RegisterCheatCommand("pa_mouse_y", (argStr) => overlayMover.addMouseDelta(0, parseFloat(argStr)));
-        Console.RegisterCheatCommand("-practiceaim", Commands.shutdown);
+    }
+
+    /** `usage`: the command's name and what it takes, `text`: its line in the help. */
+    private static register(usage: string, text: string, callback: (argStr: string) => void) {
+        Commands.help.push([usage, text]);
+        Console.RegisterCheatCommand(usage.split(" ")[0], callback);
     }
 
     /** `cmd` switches the setting, `cmd 1` / `cmd 0` (on / off ...) sets it. */
-    private static registerToggle(command: string, key: BoolSettingKey) {
-        Console.RegisterCheatCommand(command, (argStr) => settings.change([key, TextUtil.parseToggleState(argStr, SETTINGS[key].value)]));
+    private static registerToggle(command: string, text: string, key: BoolSettingKey) {
+        Commands.register(`${command} [on/off]`, text, (argStr) => settings.change([key, TextUtil.parseToggleState(argStr, SETTINGS[key].value)]));
     }
 
     /** Prints the help; `--settings_begin / --settings_end` frame settings.log (SettingsTransfer). */
@@ -2609,7 +2679,7 @@ class Commands {
         Console.Log(`\n> ═══════════════════════════════════════`);
         Console.Log(`> Available practiceaim commands:`);
         Console.Log(`> ═══════════════════════════════════════`);
-        for (const [command, description] of COMMAND_HELP) Console.Log(`> ${command.padEnd(34)} ${description}`);
+        for (const [usage, text] of Commands.help) Console.Log(`> ${usage.padEnd(34)} ${text}`);
         Console.Log(`> ═══════════════════════════════════════`);
     }
 
@@ -2617,6 +2687,7 @@ class Commands {
     private static shutdown() {
         overlayMover.finish(false, false);
         settings.closeMenu();
+        menuInput.updateEsc();
         recoilCrosshair.setBack();
         cvarSettings.clear();
         floatingTexts.clear();
@@ -2664,7 +2735,9 @@ class GameEvents {
     private static onActivate() {
         mainLayout.create();
         for (const player of Instance.GetAllPlayerControllers()) Hud.showTitle(player);
+        // The mouse and ESC are the game's.
         Console.ServerCommand("-pa_remapmouse");
+        Console.ServerCommand("pa_menuclose");
         Console.ServerCommand(`execifexists ${SettingsTransfer.FILE}`);
     }
 }
@@ -2689,18 +2762,21 @@ class GameLoop {
         settingsTransfer.update();
         floatingTexts.update();
         cvarReader.update();
+        menuInput.updateEsc();
         if (!mainLayout.isThere) {
             recoilCrosshair.setBack();
             return;
         }
         cvarSettings.update();
         recoilCrosshair.update();
-        const hostPawn = Players.getHostPawn();
+        Players.update();
+        const host = Players.humans.find(human => human.slot === HOST_SLOT);
+        const hostPawn = host?.pawn ?? null;
         menuInput.update(hostPawn);
         damageFeed.update();
         settingsWindow.update();
         Hud.update(hostPawn);
-        keypressOverlay.update(Players.getSubject(Players.getHostController()));
+        keypressOverlay.update(host?.subject ?? null);
         strafeGraphs.update();
         impacts.update();
     }
@@ -2712,7 +2788,7 @@ class GameLoop {
 const mainLayout = new LayoutEntity("pa_layout", "practiceaim", () => {
     settingsWindow.invalidate();
     damageFeed.invalidate();
-});
+}, HOST_SLOT);
 const settings = new Settings();
 const settingsWindow = new SettingsWindow();
 const settingsTransfer = new SettingsTransfer();

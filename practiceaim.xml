@@ -1326,6 +1326,58 @@
                                 </Panel>
                             </Panel>
                         </Panel>
+                        <Panel id="pa_setting_row_23" class="PaSettingRow">
+                            <Panel class="PaSettingRow__Head">
+                                <Label class="PaSettingRow__HeadTitle" text="{s:setting_head}" />
+                                <Label class="PaSettingRow__HeadDefault" text="DEFAULT" />
+                            </Panel>
+                            <Panel class="PaSettingRow__Main">
+                                <Panel class="PaSettingRow__Text">
+                                    <Label class="PaSettingRow__Label" text="{s:setting_label}" />
+                                    <Label class="PaSettingRow__Desc" text="{s:setting_desc}" />
+                                </Panel>
+                                <Panel class="PaSettingRow__Control">
+                                    <Panel class="PaSettingRow__ControlIn">
+                                        <Button id="pa_setting_23_move" class="PaSettingRow__SmallButton PaSettingRow__Move"><Label class="PaSettingRow__SmallButtonLabel" text="MOVE" /></Button>
+                                        <Panel class="PaSettingRow__Swatches">
+                                            <Button id="pa_setting_23_swatch_0" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--0" /></Button>
+                                            <Button id="pa_setting_23_swatch_1" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--1" /></Button>
+                                            <Button id="pa_setting_23_swatch_2" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--2" /></Button>
+                                            <Button id="pa_setting_23_swatch_3" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--3" /></Button>
+                                            <Button id="pa_setting_23_swatch_4" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--4" /></Button>
+                                            <Button id="pa_setting_23_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
+                                        </Panel>
+                                        <Panel class="PaSettingRow__Choices">
+                                            <Button id="pa_setting_23_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_23_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_23_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
+                                        </Panel>
+                                        <Panel class="PaSettingRow__Stepper">
+                                            <Button id="pa_setting_23_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
+                                            <Panel class="PaSettingRow__StepBox">
+                                                <Panel class="PaSettingRow__StepIn">
+                                                    <Label class="PaSettingRow__StepValue" text="{s:setting_value}" />
+                                                    <Label class="PaSettingRow__StepUnit" text="{s:setting_unit}" />
+                                                </Panel>
+                                            </Panel>
+                                            <Button id="pa_setting_23_increase" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="+" /></Button>
+                                        </Panel>
+                                    </Panel>
+                                </Panel>
+                                <Panel class="PaSettingRow__Default">
+                                    <Label class="PaSettingRow__DefaultText" text="{s:setting_default}" />
+                                    <Button id="pa_setting_23_reset" class="PaSettingRow__Reset">
+                                        <Image class="PaSettingRow__ResetIcon" src="s2r://panorama/images/icons/ui/undo.vsvg" />
+                                        <Label class="PaSettingRow__ResetText" text="{s:setting_default}" />
+                                    </Button>
+                                    <Button id="pa_setting_23_extras_reset" class="PaSettingRow__ExtrasReset">
+                                        <Image class="PaSettingRow__ExtrasResetIcon" src="s2r://panorama/images/icons/ui/undo.vsvg" />
+                                        <Panel id="pa_setting_23_chip" class="PaSettingRow__ExtrasResetChip" />
+                                        <Panel class="PaSettingRow__ExtrasResetScreen"><Panel class="PaSettingRow__ExtrasResetSpot" /></Panel>
+                                    </Button>
+                                </Panel>
+                            </Panel>
+                        </Panel>
                     </Panel>
                     <!-- FEED: the damage lines' history, newest first, one page at a time; pager, DUMP and CLEAR. -->
                     <Panel id="pa_settings_page_feed" class="PaSettings__Page PaSettings__Page--feed">
