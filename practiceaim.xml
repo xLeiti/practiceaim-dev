@@ -152,8 +152,9 @@
                                             <Button id="pa_setting_0_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_0_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_0_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_0_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_0_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_0_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_0_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -203,8 +204,9 @@
                                             <Button id="pa_setting_1_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_1_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_1_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_1_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_1_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_1_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_1_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -254,8 +256,9 @@
                                             <Button id="pa_setting_2_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_2_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_2_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_2_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_2_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_2_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_2_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -305,8 +308,9 @@
                                             <Button id="pa_setting_3_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_3_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_3_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_3_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_3_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_3_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_3_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -356,8 +360,9 @@
                                             <Button id="pa_setting_4_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_4_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_4_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_4_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_4_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_4_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_4_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -407,8 +412,9 @@
                                             <Button id="pa_setting_5_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_5_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_5_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_5_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_5_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_5_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_5_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -458,8 +464,9 @@
                                             <Button id="pa_setting_6_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_6_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_6_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_6_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_6_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_6_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_6_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -509,8 +516,9 @@
                                             <Button id="pa_setting_7_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_7_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_7_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_7_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_7_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_7_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_7_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -560,8 +568,9 @@
                                             <Button id="pa_setting_8_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_8_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_8_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_8_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_8_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_8_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_8_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -611,8 +620,9 @@
                                             <Button id="pa_setting_9_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_9_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_9_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_9_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_9_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_9_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_9_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -662,8 +672,9 @@
                                             <Button id="pa_setting_10_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_10_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_10_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_10_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_10_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_10_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_10_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -713,8 +724,9 @@
                                             <Button id="pa_setting_11_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_11_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_11_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_11_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_11_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_11_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_11_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -764,8 +776,9 @@
                                             <Button id="pa_setting_12_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_12_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_12_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_12_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_12_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_12_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_12_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -815,8 +828,9 @@
                                             <Button id="pa_setting_13_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_13_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_13_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_13_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_13_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_13_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_13_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -866,8 +880,9 @@
                                             <Button id="pa_setting_14_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_14_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_14_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_14_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_14_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_14_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_14_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -917,8 +932,9 @@
                                             <Button id="pa_setting_15_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_15_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_15_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_15_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_15_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_15_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_15_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -968,8 +984,9 @@
                                             <Button id="pa_setting_16_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_16_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_16_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_16_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_16_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_16_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_16_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -1019,8 +1036,9 @@
                                             <Button id="pa_setting_17_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_17_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_17_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_17_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_17_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_17_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_17_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -1070,8 +1088,9 @@
                                             <Button id="pa_setting_18_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_18_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_18_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_18_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_18_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_18_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_18_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -1121,8 +1140,9 @@
                                             <Button id="pa_setting_19_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Choices">
-                                            <Button id="pa_setting_19_off" class="PaSettingRow__Choice PaSettingRow__Choice--off"><Label class="PaSettingRow__ChoiceLabel" text="OFF" /></Button>
-                                            <Button id="pa_setting_19_on" class="PaSettingRow__Choice PaSettingRow__Choice--on"><Label class="PaSettingRow__ChoiceLabel" text="ON" /></Button>
+                                            <Button id="pa_setting_19_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_19_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_19_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
                                         </Panel>
                                         <Panel class="PaSettingRow__Stepper">
                                             <Button id="pa_setting_19_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
@@ -1145,6 +1165,162 @@
                                     <Button id="pa_setting_19_extras_reset" class="PaSettingRow__ExtrasReset">
                                         <Image class="PaSettingRow__ExtrasResetIcon" src="s2r://panorama/images/icons/ui/undo.vsvg" />
                                         <Panel id="pa_setting_19_chip" class="PaSettingRow__ExtrasResetChip" />
+                                        <Panel class="PaSettingRow__ExtrasResetScreen"><Panel class="PaSettingRow__ExtrasResetSpot" /></Panel>
+                                    </Button>
+                                </Panel>
+                            </Panel>
+                        </Panel>
+                        <Panel id="pa_setting_row_20" class="PaSettingRow">
+                            <Panel class="PaSettingRow__Head">
+                                <Label class="PaSettingRow__HeadTitle" text="{s:setting_head}" />
+                                <Label class="PaSettingRow__HeadDefault" text="DEFAULT" />
+                            </Panel>
+                            <Panel class="PaSettingRow__Main">
+                                <Panel class="PaSettingRow__Text">
+                                    <Label class="PaSettingRow__Label" text="{s:setting_label}" />
+                                    <Label class="PaSettingRow__Desc" text="{s:setting_desc}" />
+                                </Panel>
+                                <Panel class="PaSettingRow__Control">
+                                    <Panel class="PaSettingRow__ControlIn">
+                                        <Button id="pa_setting_20_move" class="PaSettingRow__SmallButton PaSettingRow__Move"><Label class="PaSettingRow__SmallButtonLabel" text="MOVE" /></Button>
+                                        <Panel class="PaSettingRow__Swatches">
+                                            <Button id="pa_setting_20_swatch_0" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--0" /></Button>
+                                            <Button id="pa_setting_20_swatch_1" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--1" /></Button>
+                                            <Button id="pa_setting_20_swatch_2" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--2" /></Button>
+                                            <Button id="pa_setting_20_swatch_3" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--3" /></Button>
+                                            <Button id="pa_setting_20_swatch_4" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--4" /></Button>
+                                            <Button id="pa_setting_20_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
+                                        </Panel>
+                                        <Panel class="PaSettingRow__Choices">
+                                            <Button id="pa_setting_20_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_20_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_20_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
+                                        </Panel>
+                                        <Panel class="PaSettingRow__Stepper">
+                                            <Button id="pa_setting_20_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
+                                            <Panel class="PaSettingRow__StepBox">
+                                                <Panel class="PaSettingRow__StepIn">
+                                                    <Label class="PaSettingRow__StepValue" text="{s:setting_value}" />
+                                                    <Label class="PaSettingRow__StepUnit" text="{s:setting_unit}" />
+                                                </Panel>
+                                            </Panel>
+                                            <Button id="pa_setting_20_increase" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="+" /></Button>
+                                        </Panel>
+                                    </Panel>
+                                </Panel>
+                                <Panel class="PaSettingRow__Default">
+                                    <Label class="PaSettingRow__DefaultText" text="{s:setting_default}" />
+                                    <Button id="pa_setting_20_reset" class="PaSettingRow__Reset">
+                                        <Image class="PaSettingRow__ResetIcon" src="s2r://panorama/images/icons/ui/undo.vsvg" />
+                                        <Label class="PaSettingRow__ResetText" text="{s:setting_default}" />
+                                    </Button>
+                                    <Button id="pa_setting_20_extras_reset" class="PaSettingRow__ExtrasReset">
+                                        <Image class="PaSettingRow__ExtrasResetIcon" src="s2r://panorama/images/icons/ui/undo.vsvg" />
+                                        <Panel id="pa_setting_20_chip" class="PaSettingRow__ExtrasResetChip" />
+                                        <Panel class="PaSettingRow__ExtrasResetScreen"><Panel class="PaSettingRow__ExtrasResetSpot" /></Panel>
+                                    </Button>
+                                </Panel>
+                            </Panel>
+                        </Panel>
+                        <Panel id="pa_setting_row_21" class="PaSettingRow">
+                            <Panel class="PaSettingRow__Head">
+                                <Label class="PaSettingRow__HeadTitle" text="{s:setting_head}" />
+                                <Label class="PaSettingRow__HeadDefault" text="DEFAULT" />
+                            </Panel>
+                            <Panel class="PaSettingRow__Main">
+                                <Panel class="PaSettingRow__Text">
+                                    <Label class="PaSettingRow__Label" text="{s:setting_label}" />
+                                    <Label class="PaSettingRow__Desc" text="{s:setting_desc}" />
+                                </Panel>
+                                <Panel class="PaSettingRow__Control">
+                                    <Panel class="PaSettingRow__ControlIn">
+                                        <Button id="pa_setting_21_move" class="PaSettingRow__SmallButton PaSettingRow__Move"><Label class="PaSettingRow__SmallButtonLabel" text="MOVE" /></Button>
+                                        <Panel class="PaSettingRow__Swatches">
+                                            <Button id="pa_setting_21_swatch_0" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--0" /></Button>
+                                            <Button id="pa_setting_21_swatch_1" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--1" /></Button>
+                                            <Button id="pa_setting_21_swatch_2" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--2" /></Button>
+                                            <Button id="pa_setting_21_swatch_3" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--3" /></Button>
+                                            <Button id="pa_setting_21_swatch_4" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--4" /></Button>
+                                            <Button id="pa_setting_21_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
+                                        </Panel>
+                                        <Panel class="PaSettingRow__Choices">
+                                            <Button id="pa_setting_21_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_21_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_21_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
+                                        </Panel>
+                                        <Panel class="PaSettingRow__Stepper">
+                                            <Button id="pa_setting_21_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
+                                            <Panel class="PaSettingRow__StepBox">
+                                                <Panel class="PaSettingRow__StepIn">
+                                                    <Label class="PaSettingRow__StepValue" text="{s:setting_value}" />
+                                                    <Label class="PaSettingRow__StepUnit" text="{s:setting_unit}" />
+                                                </Panel>
+                                            </Panel>
+                                            <Button id="pa_setting_21_increase" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="+" /></Button>
+                                        </Panel>
+                                    </Panel>
+                                </Panel>
+                                <Panel class="PaSettingRow__Default">
+                                    <Label class="PaSettingRow__DefaultText" text="{s:setting_default}" />
+                                    <Button id="pa_setting_21_reset" class="PaSettingRow__Reset">
+                                        <Image class="PaSettingRow__ResetIcon" src="s2r://panorama/images/icons/ui/undo.vsvg" />
+                                        <Label class="PaSettingRow__ResetText" text="{s:setting_default}" />
+                                    </Button>
+                                    <Button id="pa_setting_21_extras_reset" class="PaSettingRow__ExtrasReset">
+                                        <Image class="PaSettingRow__ExtrasResetIcon" src="s2r://panorama/images/icons/ui/undo.vsvg" />
+                                        <Panel id="pa_setting_21_chip" class="PaSettingRow__ExtrasResetChip" />
+                                        <Panel class="PaSettingRow__ExtrasResetScreen"><Panel class="PaSettingRow__ExtrasResetSpot" /></Panel>
+                                    </Button>
+                                </Panel>
+                            </Panel>
+                        </Panel>
+                        <Panel id="pa_setting_row_22" class="PaSettingRow">
+                            <Panel class="PaSettingRow__Head">
+                                <Label class="PaSettingRow__HeadTitle" text="{s:setting_head}" />
+                                <Label class="PaSettingRow__HeadDefault" text="DEFAULT" />
+                            </Panel>
+                            <Panel class="PaSettingRow__Main">
+                                <Panel class="PaSettingRow__Text">
+                                    <Label class="PaSettingRow__Label" text="{s:setting_label}" />
+                                    <Label class="PaSettingRow__Desc" text="{s:setting_desc}" />
+                                </Panel>
+                                <Panel class="PaSettingRow__Control">
+                                    <Panel class="PaSettingRow__ControlIn">
+                                        <Button id="pa_setting_22_move" class="PaSettingRow__SmallButton PaSettingRow__Move"><Label class="PaSettingRow__SmallButtonLabel" text="MOVE" /></Button>
+                                        <Panel class="PaSettingRow__Swatches">
+                                            <Button id="pa_setting_22_swatch_0" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--0" /></Button>
+                                            <Button id="pa_setting_22_swatch_1" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--1" /></Button>
+                                            <Button id="pa_setting_22_swatch_2" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--2" /></Button>
+                                            <Button id="pa_setting_22_swatch_3" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--3" /></Button>
+                                            <Button id="pa_setting_22_swatch_4" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--4" /></Button>
+                                            <Button id="pa_setting_22_swatch_5" class="PaSettingRow__Swatch"><Panel class="PaSettingRow__SwatchColor PaSettingColor--5" /></Button>
+                                        </Panel>
+                                        <Panel class="PaSettingRow__Choices">
+                                            <Button id="pa_setting_22_choice_0" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_0}" /></Button>
+                                            <Button id="pa_setting_22_choice_1" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_1}" /></Button>
+                                            <Button id="pa_setting_22_choice_2" class="PaSettingRow__Choice"><Label class="PaSettingRow__ChoiceLabel" text="{s:setting_choice_2}" /></Button>
+                                        </Panel>
+                                        <Panel class="PaSettingRow__Stepper">
+                                            <Button id="pa_setting_22_decrease" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="-" /></Button>
+                                            <Panel class="PaSettingRow__StepBox">
+                                                <Panel class="PaSettingRow__StepIn">
+                                                    <Label class="PaSettingRow__StepValue" text="{s:setting_value}" />
+                                                    <Label class="PaSettingRow__StepUnit" text="{s:setting_unit}" />
+                                                </Panel>
+                                            </Panel>
+                                            <Button id="pa_setting_22_increase" class="PaSettingRow__StepButton"><Label class="PaSettingRow__StepButtonLabel" text="+" /></Button>
+                                        </Panel>
+                                    </Panel>
+                                </Panel>
+                                <Panel class="PaSettingRow__Default">
+                                    <Label class="PaSettingRow__DefaultText" text="{s:setting_default}" />
+                                    <Button id="pa_setting_22_reset" class="PaSettingRow__Reset">
+                                        <Image class="PaSettingRow__ResetIcon" src="s2r://panorama/images/icons/ui/undo.vsvg" />
+                                        <Label class="PaSettingRow__ResetText" text="{s:setting_default}" />
+                                    </Button>
+                                    <Button id="pa_setting_22_extras_reset" class="PaSettingRow__ExtrasReset">
+                                        <Image class="PaSettingRow__ExtrasResetIcon" src="s2r://panorama/images/icons/ui/undo.vsvg" />
+                                        <Panel id="pa_setting_22_chip" class="PaSettingRow__ExtrasResetChip" />
                                         <Panel class="PaSettingRow__ExtrasResetScreen"><Panel class="PaSettingRow__ExtrasResetSpot" /></Panel>
                                     </Button>
                                 </Panel>

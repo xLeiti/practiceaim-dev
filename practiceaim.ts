@@ -33,6 +33,8 @@ type SettingUi = {
     label: string,
     /** Shown after a number. */
     unit?: string,
+    /** A number setting with named values (the value is the index): a button for each name instead of - / +. */
+    choices?: readonly string[],
     /** A MOVE button in front of the switch, which sets these x / y settings. */
     move?: readonly [x: string, y: string],
     /** A second setting shown as color swatches in front of the switch: its value is the index in DAMAGE_COLORS. */
@@ -58,6 +60,9 @@ const DAMAGE_COLORS: readonly { name: string, rgb: string }[] = [
 const boolSetting = (value: boolean, desc: string, ui?: SettingUi): BoolSetting => ({ value, type: "bool", desc, ui });
 const numberSetting = (value: number, min: number, max: number, desc: string, ui?: SettingUi): NumberSetting => ({ value, type: "int", min, max, step: 1, desc, ui });
 const secondsSetting = (value: number, max: number, step: number, desc: string, ui: Omit<SettingUi, "unit">): NumberSetting => ({ value, type: "decimal", min: 0, max, step, desc, ui: { ...ui, unit: "s" } });
+
+/** impact_mode, by its value. */
+const IMPACT_MODES = ["FIRST", "ALL", "LAST"] as const;
 
 /**
  * Every setting with its default, its description and its place on the SETTINGS page, in the order of the rows there.
@@ -87,8 +92,14 @@ const SETTINGS = {
     keypresses_y:           numberSetting(0, OVERLAY_MIN_OFFSET, OVERLAY_MAX_OFFSET, "Keypress overlay: HUD pixels below its default place (negative: up)."),
     show_spread:            boolSetting(false, "Draws the current weapon's true inaccuracy + spread radius where your bullets go, with a static crosshair in the center.",
         { section: "Crosshair", label: "Show spread" }),
+    show_game_decals:       boolSetting(true, "Show the game's bullet holes and blood (r_csgo_render_decals). Only changes your own screen.",
+        { section: "Impacts", label: "Show game decals" }),
     show_impacts:           boolSetting(false, "A glowing dot where everybody's bullets hit, visible through walls: green for an accurate shot, red for an inaccurate one.",
         { section: "Impacts", label: "Show custom impacts" }),
+    impact_mode:            numberSetting(0, 0, IMPACT_MODES.length - 1, "Shows a dot at a bullet's first impact, at all of its impacts or only at its last impact.",
+        { section: "Impacts", label: "Impact mode", choices: IMPACT_MODES }),
+    impact_double_brightness: boolSetting(false, "Show custom impacts: two effects on top of each other for every dot, so it is twice as bright.",
+        { section: "Impacts", label: "Double brightness" }),
     impact_stay:            secondsSetting(1, 5, 0.5, "Show custom impacts: how long the last dot stays when no bullet follows.",
         { section: "Impacts", label: "Dot stays" }),
     impact_trail:           secondsSetting(0.1, 0.5, 0.1, "Show custom impacts: how long older dots take to fade out once the next bullet hits. More: your spray stays visible as a trail.",
@@ -735,13 +746,18 @@ class Settings {
         return pairs;
     }
 
-    formatValue(value: boolean | number): string { return typeof value === "boolean" ? (value ? "ON" : "OFF") : String(value); }
+    /** ON / OFF, a choice's name, or the number. */
+    formatValue(name: SettingKey, value: boolean | number): string {
+        if (typeof value === "boolean") return value ? "ON" : "OFF";
+        const s: SettingDef = SETTINGS[name];
+        return s.ui?.choices?.[value] ?? String(value);
+    }
 
     openMenu() {
         if (this.isOpen || overlayMover.isPlacing) return;
         this.isOpen = true;
         settingsWindow.invalidate();
-        spreadCircle.read();
+        cvarSettings.read();
         recoilCrosshair.read();
         Sounds.play("click");
     }
@@ -777,15 +793,17 @@ class Settings {
         Console.Log(`> ═══════════════════════`);
     }
 
-    /** The value `raw` gives setting `name`, or the error to print. A boolean without a value turns on. */
+    /** The value `raw` (or a choice's name) gives setting `name`, or the error to print. A boolean without a value turns on. */
     parseValue(name: SettingKey, raw: string | undefined): { value: boolean | number } | { error: string } {
         const s: SettingDef = SETTINGS[name];
         if (s.type === "bool") {
             const value = raw === undefined ? true : TextUtil.parseBool(raw);
             return value === undefined ? { error: `> ✗ --${name} expects true/false.` } : { value };
         }
+        const choices = s.ui?.choices, choice = choices?.findIndex(c => c.toLowerCase() === raw?.toLowerCase()) ?? -1;
+        if (choice !== -1) return { value: choice };
         const n = s.type === "int" ? parseInt(raw ?? "", 10) : MathUtil.roundToHundredths(parseFloat(raw ?? ""));
-        if (isNaN(n)) return { error: `> ✗ --${name} expects a number.` };
+        if (isNaN(n)) return { error: `> ✗ --${name} expects ${choices ? `${choices.join(" / ").toLowerCase()} or ` : ""}a number.` };
         if (n < s.min) return { error: `> ✗ --${name} must be ≥ ${s.min}.` };
         if (n > s.max) return { error: `> ✗ --${name} must be ≤ ${s.max}.` };
         return { value: n };
@@ -819,7 +837,8 @@ type SettingsWindowRow = { kind: "head", title: string } | { kind: "row", key: S
 class SettingsWindow {
     private static readonly PAGES: readonly SettingsWindowPage[] = ["home", "settings", "feed", "changelog"];
     /** What the layout has room for. */
-    private static readonly MAX_ROWS = 20;
+    private static readonly MAX_ROWS = 23;
+    private static readonly MAX_CHOICES = 3;
     private static readonly MAX_FEED_ROWS = 20;
     private static readonly MAX_CHANGELOG_VERSIONS = 10;
     private static readonly MAX_CHANGELOG_LINES = 40;
@@ -940,16 +959,24 @@ class SettingsWindow {
             const value = SETTINGS[key].value;
             L.setText(id, "setting_label", ui.label);
             L.setText(id, "setting_desc", SETTINGS[key].desc);
-            L.setText(id, "setting_default", settings.formatValue(SETTING_DEFAULTS[key]));
+            L.setText(id, "setting_default", settings.formatValue(key, SETTING_DEFAULTS[key]));
             L.setClass(id, "Modified", value !== SETTING_DEFAULTS[key]);
             L.setClass(id, "ExtrasModified", SettingsWindow.extrasOf(ui).some(k => SETTINGS[k].value !== SETTING_DEFAULTS[k]));
-            L.setClass(id, "KindSwitch", typeof value === "boolean");
-            L.setClass(id, "KindStep", typeof value === "number");
+            const choices = typeof value === "boolean" ? ["OFF", "ON"] : ui.choices;
+            L.setClass(id, "KindSwitch", choices !== undefined);
+            L.setClass(id, "KindStep", choices === undefined);
             L.setClass(id, "HasMove", ui.move !== undefined);
             L.setClass(id, "HasSwatches", ui.swatches !== undefined);
-            L.setClass(id, "On", value === true);
-            if (typeof value === "number") {
-                L.setText(id, "setting_value", settings.formatValue(value));
+            if (choices) {
+                for (let c = 0; c < SettingsWindow.MAX_CHOICES; c++) {
+                    const button = `pa_setting_${i}_choice_${c}`;
+                    L.setClass(button, "Hidden", c >= choices.length);
+                    if (c >= choices.length) continue;
+                    L.setText(id, `setting_choice_${c}`, choices[c]);
+                    L.setClass(button, "Selected", Number(value) === c);
+                }
+            } else {
+                L.setText(id, "setting_value", settings.formatValue(key, value));
                 L.setText(id, "setting_unit", ui.unit ?? "");
             }
             if (ui.swatches === undefined) continue;
@@ -1090,7 +1117,8 @@ class SettingsWindow {
         const { key, ui } = row;
         const s: SettingDef = SETTINGS[key];
         const extras = SettingsWindow.extrasOf(ui);
-        if (action === "on" || action === "off") settings.change([key, action === "on"]);
+        const choice = Number(action.slice("choice_".length));
+        if (action.startsWith("choice_")) settings.change([key, s.type === "bool" ? choice === 1 : choice]);
         else if (action === "reset") settings.change([key, SETTING_DEFAULTS[key]]);
         else if (action === "extras_reset") settings.change(...extras.map(k => [k, SETTING_DEFAULTS[k]] as const));
         else if (action === "move") overlayMover.start([extras[0], extras[1]]);
@@ -1474,30 +1502,41 @@ class CvarReader {
     }
 }
 
-/** show_spread: the game's circle, weapon_debug_spread_show. RecoilCrosshair lets it follow the recoil. */
-class SpreadCircle {
-    static readonly CVAR: ClientCvar = { name: "weapon_debug_spread_show", values: [0, 1], answer: "pa_spread_is" };
-    /** The cvar's value, as last set or read. */
-    private isOn = false;
+/** The settings that are client cvars: the game's spread circle (RecoilCrosshair lets it follow the recoil), its bullet holes and blood. */
+const SETTING_CVARS = {
+    show_spread:      { name: "weapon_debug_spread_show", values: [0, 1], answer: "pa_spread_is" },
+    show_game_decals: { name: "r_csgo_render_decals",     values: [0, 1], answer: "pa_decals_are" },
+} satisfies Partial<Record<BoolSettingKey, ClientCvar>>;
+type CvarSettingKey = keyof typeof SETTING_CVARS;
 
-    /** When the settings menu opens, the setting takes the cvar's value (it may have been set in the console). */
+/** Keeps SETTING_CVARS and their settings the same. The settings' defaults are the game's. */
+class CvarSettings {
+    private static readonly KEYS = Object.keys(SETTING_CVARS) as CvarSettingKey[];
+    /** The cvars' values, as last set or read. */
+    private readonly isOn = new Map<CvarSettingKey, boolean>(CvarSettings.KEYS.map(key => [key, SETTINGS[key].value]));
+
+    /** When the settings menu opens, the settings take the cvars' values (they may have been set in the console). */
     read() {
-        cvarReader.read([SpreadCircle.CVAR], values => {
-            this.isOn = values.get(SpreadCircle.CVAR) === 1;
-            SETTINGS.show_spread.value = this.isOn;
+        cvarReader.read(Object.values(SETTING_CVARS), values => {
+            for (const key of CvarSettings.KEYS) {
+                // No answer (sv_cheats 0): the default.
+                SETTINGS[key].value = (values.get(SETTING_CVARS[key]) ?? Number(SETTING_DEFAULTS[key])) === 1;
+                this.isOn.set(key, SETTINGS[key].value);
+            }
             settingsWindow.invalidate();
         });
     }
 
-    /** Once per tick: the cvar follows the setting. */
-    update() { if (this.isOn !== SETTINGS.show_spread.value) this.set(SETTINGS.show_spread.value); }
+    /** Once per tick: the cvars follow the settings. */
+    update() { for (const key of CvarSettings.KEYS) this.set(key, SETTINGS[key].value); }
 
-    /** `-practiceaim`. */
-    clear() { if (this.isOn) this.set(false); }
+    /** `-practiceaim`: the game's defaults again. */
+    clear() { for (const key of CvarSettings.KEYS) this.set(key, SETTING_DEFAULTS[key] === true); }
 
-    private set(on: boolean) {
-        this.isOn = on;
-        ConsoleUtil.hostCommand(`${SpreadCircle.CVAR.name} ${on ? 1 : 0}`);
+    private set(key: CvarSettingKey, on: boolean) {
+        if (this.isOn.get(key) === on) return;
+        this.isOn.set(key, on);
+        ConsoleUtil.hostCommand(`${SETTING_CVARS[key].name} ${on ? 1 : 0}`);
     }
 }
 
@@ -2319,7 +2358,8 @@ class StrafeGraphs {
 // ============================================================================
 // IMPACT DOTS
 // ============================================================================
-type Impact = { position: Vec3, accurate: boolean, onPlayer: boolean };
+/** The hits that get a dot. */
+type Shot = { hits: Vec3[], accurate: boolean, onPlayer: boolean };
 type Rgb = readonly [r: number, g: number, b: number];
 
 /**
@@ -2338,6 +2378,8 @@ class ImpactDot {
     private static readonly START_DELAY = 0.03;
     private static readonly TICKS_PER_SECOND = 64;
     private static readonly MIN_TICKS_BETWEEN = 4.5;
+    /** Looked up again when it is gone. */
+    private entity: Entity | undefined;
     /** null: it is off. */
     private color: Rgb | null = null;
     private brightness = 0;
@@ -2346,8 +2388,11 @@ class ImpactDot {
 
     constructor(private readonly name: string) {}
 
-    /** False while it is on its way (ent_create), and after a new round. */
-    get isThere(): boolean { return Entities.FindByName(this.name).length > 0; }
+    /** None while it is on its way (ent_create), and after a new round. */
+    find(): Entity | undefined {
+        if (!this.entity?.IsValid()) this.entity = Entities.FindByName(this.name)[0];
+        return this.entity;
+    }
 
     create() {
         this.color = null;
@@ -2355,7 +2400,7 @@ class ImpactDot {
     }
 
     show({ x, y, z }: Vec3, color: Rgb) {
-        const entity = Entities.FindByName(this.name)[0];
+        const entity = this.find();
         if (!entity) return;
         this.stop();
         entity.Teleport({ position: { x, y, z: z - ImpactDot.ABOVE } });
@@ -2409,48 +2454,76 @@ class ImpactDot {
  * fades out (impact_fade). When the next bullet hits first, it fades out from there on, over impact_trail.
  */
 class PlayerImpacts {
-    private static readonly GREEN: Rgb = [10, 210, 25];
-    private static readonly RED: Rgb = [215, 15, 15];
+    private static readonly GREEN: Rgb = [12, 255, 30];
+    private static readonly RED: Rgb = [255, 18, 18];
     /** The effects are looked up this often: a new round removes them. Sooner when their number changes, but not before they are there. */
     private static readonly LOOKUP_SECONDS = 1;
     private static readonly RESIZE_SECONDS = 0.1;
-    /** They take turns, the last one first. */
+    /** impact_mode ALL: enough dots for this many hits a shot (walls), one after the other; or for all pellets of a shotgun's. */
+    private static readonly HITS_PER_SHOT = 4;
+    /** They take turns, the last shot's first. */
     private readonly dots: ImpactDot[] = [];
     private made = 0;
     private lookedUpAt = -Infinity;
     /** The shot since the last tick. */
-    private pending: Impact | null = null;
+    private shot: Shot | null = null;
     /** The tick of his last landing (null: none seen). */
     private landedAt: number | null = null;
 
     constructor(private readonly slot: number) {}
 
+    /** Double brightness: two dots in the same place, their light adds up. */
+    private static dotsPerHit(): number { return SETTINGS.impact_double_brightness.value ? 2 : 1; }
+    private static mode() { return IMPACT_MODES[SETTINGS.impact_mode.value]; }
+
+    private static countNeeded(): number {
+        const hits = PlayerImpacts.mode() === "ALL" ? PlayerImpacts.HITS_PER_SHOT : 1;
+        return PlayerImpacts.dotsPerHit() * hits * ImpactDot.countNeeded();
+    }
+
+    /** Time to look the effects up again. */
+    isDue(): boolean {
+        const seconds = this.dots.length === PlayerImpacts.countNeeded() ? PlayerImpacts.LOOKUP_SECONDS : PlayerImpacts.RESIZE_SECONDS;
+        return Instance.GetGameTime() - this.lookedUpAt >= seconds;
+    }
+
+    /** Makes the missing effects and removes those too many. */
+    lookUp() {
+        const count = PlayerImpacts.countNeeded();
+        this.lookedUpAt = Instance.GetGameTime();
+        for (const dot of this.dots.splice(count)) dot.remove();
+        while (this.dots.length < count) this.dots.push(new ImpactDot(`pa_impact_${this.slot}_${this.made++}`));
+        for (const dot of this.dots) if (!dot.find()) dot.create();
+    }
+
     /** Once per tick. */
     update() {
-        const now = Instance.GetGameTime(), count = ImpactDot.countNeeded();
-        if (now - this.lookedUpAt >= (this.dots.length === count ? PlayerImpacts.LOOKUP_SECONDS : PlayerImpacts.RESIZE_SECONDS)) {
-            this.lookedUpAt = now;
-            for (const dot of this.dots.splice(count)) dot.remove();
-            while (this.dots.length < count) this.dots.push(new ImpactDot(`pa_impact_${this.slot}_${this.made++}`));
-            for (const dot of this.dots) if (!dot.isThere) dot.create();
-        }
-        if (this.pending) {
-            const next = this.dots.pop()!;
-            this.dots[0].giveWay();
-            next.show(this.pending.position, this.pending.accurate ? PlayerImpacts.GREEN : PlayerImpacts.RED);
-            this.dots.unshift(next);
-            this.pending = null;
+        if (this.shot) {
+            const { hits, accurate } = this.shot, perHit = PlayerImpacts.dotsPerHit();
+            for (const dot of this.dots) dot.giveWay();
+            for (const hit of hits.slice(0, this.dots.length / perHit)) {
+                const next = this.dots.splice(-perHit);
+                for (const dot of next) dot.show(hit, accurate ? PlayerImpacts.GREEN : PlayerImpacts.RED);
+                this.dots.unshift(...next);
+            }
+            this.shot = null;
         }
         for (const dot of this.dots) dot.update();
     }
 
     remove() { for (const dot of this.dots) dot.remove(); }
 
-    /** A shot can have several (through a wall, a shotgun): its dot goes on the first one, or on the first on a player. */
+    /** A shot can have several (through a wall, a shotgun), in this order. FIRST: the first one, or the first on a player. */
     onBulletImpact(shooter: CSPlayerPawn, weapon: CSWeaponBase, position: Vec3, onPlayer: boolean) {
-        if (this.pending && (this.pending.onPlayer || !onPlayer)) return;
-        const accurate = StrafeGraph.rateShot(shooter, weapon, this.landedAt);
-        if (accurate !== null) this.pending = { position, accurate, onPlayer };
+        const { shot } = this, mode = PlayerImpacts.mode();
+        if (!shot) {
+            const accurate = StrafeGraph.rateShot(shooter, weapon, this.landedAt);
+            if (accurate !== null) this.shot = { hits: [position], accurate, onPlayer };
+        } else if (mode === "ALL") {
+            shot.hits.push(position);
+        } else if (mode === "LAST" || (onPlayer && !shot.onPlayer)) {
+            this.shot = { ...shot, hits: [position], onPlayer };
+        }
     }
 
     onPlayerLand() { this.landedAt = StrafeGraph.tickNow(); }
@@ -2471,10 +2544,13 @@ class Impacts {
         const slots = SETTINGS.show_impacts.value ? Players.getHumans().map(player => player.GetPlayerSlot()) : [];
         for (const slot of slots) if (!this.players.has(slot)) this.players.set(slot, new PlayerImpacts(slot));
         for (const [slot, impacts] of this.players) {
-            if (slots.includes(slot)) { impacts.update(); continue; }
+            if (slots.includes(slot)) continue;
             impacts.remove();
             this.players.delete(slot);
         }
+        // One a tick: the console drops commands when everybody's effects are made at once.
+        [...this.players.values()].find(impacts => impacts.isDue())?.lookUp();
+        for (const impacts of this.players.values()) impacts.update();
     }
 
     private dotsOf(pawn: CSPlayerPawn): PlayerImpacts | undefined {
@@ -2511,7 +2587,7 @@ class Commands {
         Commands.registerToggle("pa_keypresses", "keypresses");
         Commands.registerToggle("pa_printdamage", "print_damage");
         Console.RegisterCheatCommand(CvarReader.MISS_COMMAND, () => cvarReader.onAnswer());
-        for (const cvar of [SpreadCircle.CVAR, ...Object.values(CROSSHAIR_CVARS)]) {
+        for (const cvar of [...Object.values(SETTING_CVARS), ...Object.values(CROSSHAIR_CVARS)]) {
             Console.RegisterCheatCommand(cvar.answer, (argStr) => cvarReader.onAnswer(cvar, argStr));
         }
         // Fired many times per tick by the remapped mouse axes (+pa_remapmouse); the first argument is the movement.
@@ -2542,7 +2618,7 @@ class Commands {
         overlayMover.finish(false, false);
         settings.closeMenu();
         recoilCrosshair.setBack();
-        spreadCircle.clear();
+        cvarSettings.clear();
         floatingTexts.clear();
         impacts.clear();
         strafeGraphs.clear();
@@ -2617,7 +2693,7 @@ class GameLoop {
             recoilCrosshair.setBack();
             return;
         }
-        spreadCircle.update();
+        cvarSettings.update();
         recoilCrosshair.update();
         const hostPawn = Players.getHostPawn();
         menuInput.update(hostPawn);
@@ -2645,7 +2721,7 @@ const menuInput = new MenuInput();
 const damageFeed = new DamageFeed();
 const floatingTexts = new FloatingTexts();
 const cvarReader = new CvarReader();
-const spreadCircle = new SpreadCircle();
+const cvarSettings = new CvarSettings();
 const recoilCrosshair = new RecoilCrosshair();
 const keypressOverlay = new KeypressOverlay();
 const strafeGraphs = new StrafeGraphs();

@@ -601,11 +601,12 @@
     padding: 0px 12px;
     background-color: transparent;
 }
+.PaSettingRow__Choice.Hidden { visibility: collapse; }
 .PaSettingRow__Choice:hover { background-color: pa-white-7; }
 .PaSettingRow__Choice:active { sound: "UIPanorama.checkbox_toggle"; }
 /* the selected one; a changed setting shows its reset button on the right */
-.PaSettingRow:not(.On) .PaSettingRow__Choice--off,
-.PaSettingRow.On .PaSettingRow__Choice--on
+.PaSettingRow__Choice.Selected,
+.PaSettingRow__Choice.Selected:hover
 {
     background-color: pa-gold-10;
     box-shadow: inset 0px -2px 0px 0px pa-gold-60;
@@ -619,8 +620,7 @@
     letter-spacing: 1px;
     color: pa-white-50;
 }
-.PaSettingRow:not(.On) .PaSettingRow__Choice--off .PaSettingRow__ChoiceLabel,
-.PaSettingRow.On .PaSettingRow__Choice--on .PaSettingRow__ChoiceLabel { color: pa-gold; }
+.PaSettingRow__Choice.Selected .PaSettingRow__ChoiceLabel { color: pa-gold; }
 
 /* Color swatches (HasSwatches): one per DAMAGE_COLORS entry; the ring is the button, white when selected.
    6 x 28 + 4 + OFF / ON 118 = the 290px of the control column. */
